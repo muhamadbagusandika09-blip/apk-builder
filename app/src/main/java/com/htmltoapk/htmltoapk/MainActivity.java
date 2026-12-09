@@ -1,4 +1,4 @@
-package com.Dikagg.app;
+package com.htmltoapk.htmltoapk;
 
 import android.app.Activity;
 import android.graphics.Color;
@@ -18,7 +18,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             Window window = getWindow();
-            window.setStatusBarColor(Color.parseColor("#ffffff"));
+            window.setStatusBarColor(Color.parseColor("#10b981"));
         }
 
         webView = new WebView(this);

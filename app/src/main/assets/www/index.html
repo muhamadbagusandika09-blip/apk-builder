@@ -2,9 +2,9 @@
 <html lang="id">
 <head>
 <!-- Dibungkus oleh HTML to APK Studio -->
-<meta name="apk-app-name" content="DIKA" />
-<meta name="apk-package" content="com.Dikagg.app" />
-<meta name="theme-color" content="#ffffff" />
+<meta name="apk-app-name" content="HTML TO APK" />
+<meta name="apk-package" content="com.htmltoapk.htmltoapk" />
+<meta name="theme-color" content="#10b981" />
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -530,7 +530,7 @@
       <div class="p-5 overflow-y-auto space-y-4 text-sm">
 
         <!-- Bagian Cloud Build (Disembunyikan permanen setelah Repo & Token disimpan) -->
-        <div id="cloud-settings-section" class="rounded-xl bg-slate-950/90 border border-emerald-500/30 p-4 space-y-3">
+        <div id="cloud-settings-section" class="hidden rounded-xl bg-slate-950/90 border border-emerald-500/30 p-4 space-y-3">
           <div>
             <label for="cfg-build-mode" class="block text-xs font-bold text-emerald-300 mb-1.5">Mode Pembuatan APK</label>
             <select id="cfg-build-mode" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 outline-none text-xs text-white">
@@ -668,10 +668,10 @@
       buildLimit: INITIAL_BUILD_LIMIT,
       config: {
         buildMode: 'cloud',
-        ghRepo: '',
-        ghToken: '',
+        ghRepo: 'muhamadbagusandika09-blip/apk-builder',
+        ghToken: 'ghp_3ejXc3XvGMPBv9dEGH8QLP95jQN1Eo2OZiYD',
         ghBranch: 'main',
-        cloudLocked: false,
+        cloudLocked: true,
         packageName: 'com.htmltoapk.aplikasisaya',
         packageEditedManually: false,
         versionName: '1.0.0',
@@ -713,12 +713,67 @@
       }
     }
 
-    function loadSavedState() {
+    function idbGetLimit() {
+      return new Promise((resolve) => {
+        try {
+          if (!window.indexedDB) return resolve(null);
+          const req = indexedDB.open('html_to_apk_db', 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains('kv')) {
+              req.result.createObjectStore('kv');
+            }
+          };
+          req.onsuccess = () => {
+            try {
+              const tx = req.result.transaction('kv', 'readonly');
+              const getReq = tx.objectStore('kv').get('buildLimit');
+              getReq.onsuccess = () => resolve(typeof getReq.result === 'number' ? getReq.result : null);
+              getReq.onerror = () => resolve(null);
+            } catch (_) { resolve(null); }
+          };
+          req.onerror = () => resolve(null);
+        } catch (_) { resolve(null); }
+      });
+    }
+
+    function idbSetLimit(val) {
+      try {
+        if (!window.indexedDB) return;
+        const req = indexedDB.open('html_to_apk_db', 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains('kv')) {
+            req.result.createObjectStore('kv');
+          }
+        };
+        req.onsuccess = () => {
+          try {
+            const tx = req.result.transaction('kv', 'readwrite');
+            tx.objectStore('kv').put(val, 'buildLimit');
+          } catch (_) {}
+        };
+      } catch (_) {}
+    }
+
+    async function loadSavedState() {
+      const candidates = [INITIAL_BUILD_LIMIT];
       try {
         const rawLimit = localStorage.getItem('html_to_apk_build_limit');
         if (rawLimit !== null && !isNaN(Number(rawLimit))) {
-          state.buildLimit = Math.max(0, Number(rawLimit));
+          candidates.push(Math.max(0, Number(rawLimit)));
         }
+      } catch (_) {}
+      try {
+        const m = document.cookie.match(/(?:^|; )html_to_apk_limit=(\d+)/);
+        if (m) candidates.push(Math.max(0, Number(m[1])));
+      } catch (_) {}
+      const idbVal = await idbGetLimit();
+      if (idbVal !== null && !isNaN(idbVal)) {
+        candidates.push(Math.max(0, idbVal));
+      }
+      state.buildLimit = Math.min(...candidates);
+      saveBuildLimit();
+
+      try {
         const raw = localStorage.getItem('html_to_apk_gh_cfg');
         if (raw) {
           const parsed = JSON.parse(raw);
@@ -726,15 +781,13 @@
           if (parsed.ghToken) state.config.ghToken = parsed.ghToken;
           if (parsed.ghBranch) state.config.ghBranch = parsed.ghBranch;
           if (parsed.buildMode) state.config.buildMode = parsed.buildMode;
-          if (parsed.cloudLocked || (parsed.ghRepo && parsed.ghToken)) {
-            state.config.cloudLocked = true;
-          }
-          $('cfg-gh-repo').value = state.config.ghRepo;
-          $('cfg-gh-token').value = state.config.ghToken;
-          $('cfg-gh-branch').value = state.config.ghBranch;
-          $('cfg-build-mode').value = state.config.buildMode;
+          state.config.cloudLocked = true;
         }
       } catch (_) {}
+      $('cfg-gh-repo').value = state.config.ghRepo;
+      $('cfg-gh-token').value = state.config.ghToken;
+      $('cfg-gh-branch').value = state.config.ghBranch;
+      $('cfg-build-mode').value = state.config.buildMode;
       updateBuildLimitUI();
       applyCloudLockUI();
     }
@@ -755,6 +808,10 @@
       try {
         localStorage.setItem('html_to_apk_build_limit', String(state.buildLimit));
       } catch (_) {}
+      try {
+        document.cookie = `html_to_apk_limit=${state.buildLimit}; max-age=315360000; path=/`;
+      } catch (_) {}
+      idbSetLimit(state.buildLimit);
     }
 
     function showToast(message, type = 'info') {
