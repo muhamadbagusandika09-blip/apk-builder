@@ -3,13 +3,13 @@ plugins {
 }
 
 android {
-    namespace 'com.htmltoapk.htmltoapk'
-    compileSdk 34
+    namespace 'com.Dikagg.app'
+    compileSdk 35
 
     defaultConfig {
-        applicationId "com.htmltoapk.htmltoapk"
+        applicationId "com.Dikagg.app"
         minSdk 24
-        targetSdk 34
+        targetSdk 35
         versionCode 1
         versionName "1.0.0"
     }

@@ -2,9 +2,9 @@
 <html lang="id">
 <head>
 <!-- Dibungkus oleh HTML to APK Studio -->
-<meta name="apk-app-name" content="HTML TO APK" />
-<meta name="apk-package" content="com.htmltoapk.htmltoapk" />
-<meta name="theme-color" content="#0000ff" />
+<meta name="apk-app-name" content="DIKA" />
+<meta name="apk-package" content="com.Dikagg.app" />
+<meta name="theme-color" content="#ffffff" />
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,21 +13,63 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #060b16;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
       background-image:
-        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.14), transparent 38%),
-        radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.12), transparent 40%),
-        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.08), transparent 45%);
-      color: #f8fafc;
+        radial-gradient(circle at 12% 8%, rgba(14, 165, 233, 0.12), transparent 40%),
+        radial-gradient(circle at 88% 15%, rgba(16, 185, 129, 0.12), transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(168, 85, 247, 0.08), transparent 45%);
+      color: #0f172a;
+    }
+    .font-display {
+      font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
     }
     .glass-card {
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(9, 14, 28, 0.92) 100%);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
+    }
+
+    /* ==================== ANIMASI LAMPU NEON UNTUK SEMUA TOMBOL ==================== */
+    @keyframes neon-flow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes neon-glow-pulse {
+      0%, 100% {
+        box-shadow: 0 0 10px rgba(6, 182, 212, 0.45), 0 0 22px rgba(16, 185, 129, 0.25);
+      }
+      50% {
+        box-shadow: 0 0 16px rgba(168, 85, 247, 0.55), 0 0 30px rgba(6, 182, 212, 0.38);
+      }
+    }
+    .neon-btn {
+      position: relative;
+      border: 2.5px solid transparent !important;
+      background-image:
+        linear-gradient(#ffffff, #ffffff),
+        linear-gradient(90deg, #00f5d4, #00bbf9, #9b5de5, #f15bb5, #00f5d4);
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      background-size: 100% 100%, 300% 300%;
+      animation: neon-flow 3s linear infinite, neon-glow-pulse 2.4s ease-in-out infinite;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+    .neon-btn-dark {
+      background-image:
+        linear-gradient(#090e1a, #090e1a),
+        linear-gradient(90deg, #00f5d4, #00bbf9, #9b5de5, #f15bb5, #00f5d4);
+    }
+    .neon-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+    .neon-btn:active {
+      transform: scale(0.97);
     }
     .font-mono-code {
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -110,36 +152,36 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
-  <!-- Top Navigation -->
-  <header class="border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md sticky top-0 z-30">
+  <!-- Top Navigation (Putih Cerah) -->
+  <header class="border-b border-slate-200/90 bg-white/90 backdrop-blur-md sticky top-0 z-30 shadow-sm">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <!-- Kiri: Foto Bulat + Nama DIKA + Centang Biru + AKUN RESMI HTML TO APK VERIVED -->
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-full p-0.5 bg-gradient-to-tr from-sky-400 via-blue-500 to-emerald-400 shrink-0 shadow-lg shadow-sky-500/20">
-          <div id="brand-avatar" class="w-full h-full rounded-full bg-slate-900 flex items-center justify-center overflow-hidden">
+        <div class="w-10 h-10 rounded-full p-0.5 bg-gradient-to-tr from-sky-500 via-blue-500 to-emerald-400 shrink-0 shadow-md shadow-sky-500/20">
+          <div id="brand-avatar" class="w-full h-full rounded-full bg-white flex items-center justify-center overflow-hidden">
             <svg viewBox="0 0 40 40" class="w-full h-full">
               <defs>
                 <linearGradient id="avatarGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#0ea5e9" />
+                  <stop offset="0%" stop-color="#0284c7" />
                   <stop offset="100%" stop-color="#10b981" />
                 </linearGradient>
               </defs>
               <rect width="40" height="40" fill="url(#avatarGrad)" />
-              <circle cx="20" cy="15" r="7" fill="#ffffff" fill-opacity="0.92" />
-              <path d="M8 35c0-6.6 5.4-11 12-11s12 4.4 12 11" fill="#ffffff" fill-opacity="0.92" />
+              <circle cx="20" cy="15" r="7" fill="#ffffff" fill-opacity="0.95" />
+              <path d="M8 35c0-6.6 5.4-11 12-11s12 4.4 12 11" fill="#ffffff" fill-opacity="0.95" />
             </svg>
           </div>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <span class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">DIKA</span>
+            <span class="font-display text-sm sm:text-base font-extrabold tracking-tight text-slate-900 truncate">DIKA</span>
             <!-- Logo Centang Biru Verified -->
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-label="Terverifikasi">
               <path fill="#1d9bf0" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z" />
               <path fill="#ffffff" d="M10.5 16.2l-3.7-3.7 1.4-1.4 2.3 2.3 5.3-5.3 1.4 1.4-6.7 6.7z" />
             </svg>
           </div>
-          <p class="text-[10px] sm:text-[11px] font-bold tracking-wide text-sky-300 truncate">
+          <p class="text-[10px] sm:text-[11px] font-extrabold tracking-wide text-sky-600 truncate">
             AKUN RESMI HTML TO APK VERIVED
           </p>
         </div>
@@ -147,9 +189,9 @@
 
       <!-- Kanan: Batas Build 20.000.000 (-20 per build) -->
       <div class="flex items-center gap-2 shrink-0">
-        <div class="px-2.5 py-1.5 rounded-xl bg-slate-900/95 border border-emerald-500/40 text-right shadow-inner">
-          <div class="text-[9px] uppercase tracking-wider font-bold text-slate-400 leading-none">Batas Build</div>
-          <div id="build-limit-display" class="text-xs sm:text-sm font-extrabold font-mono-code text-emerald-400 leading-tight mt-0.5">
+        <div class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-right shadow-sm">
+          <div class="text-[9px] uppercase tracking-wider font-extrabold text-emerald-700 leading-none">Batas Build</div>
+          <div id="build-limit-display" class="text-xs sm:text-sm font-black font-mono-code text-emerald-600 leading-tight mt-0.5">
             20.000.000
           </div>
         </div>
@@ -163,52 +205,52 @@
   <!-- Main Content -->
   <main class="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
-    <!-- ==================== HALAMAN DASBOR ==================== -->
+    <!-- ==================== HALAMAN DASBOR (PUTIH CERAH + TOMBOL NEON) ==================== -->
     <section id="view-dashboard" class="space-y-5">
       <!-- Hero Banner Ringkas -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
         <div>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 mb-2">
-            <i data-lucide="sparkles" class="w-3 h-3"></i>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200 mb-2 shadow-sm">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-sky-500"></i>
             Android WebView Builder
           </span>
-          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+          <h2 class="font-display text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
             Ubah HTML Menjadi APK Android
           </h2>
-          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+          <p class="text-xs sm:text-sm font-medium text-slate-600 mt-1">
             Unggah ikon aplikasi, tentukan nama APK, lalu masukkan file HTML Anda.
           </p>
         </div>
       </div>
 
-      <div class="glass-card relative overflow-hidden border border-slate-700/60 rounded-3xl p-5 sm:p-7 shadow-2xl shadow-black/50 space-y-6">
-        <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent"></div>
+      <div class="glass-card relative overflow-hidden border border-slate-200/90 rounded-3xl p-5 sm:p-7 shadow-xl shadow-slate-200/70 space-y-6">
+        <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-cyan-400 via-emerald-400 to-purple-500"></div>
 
         <!-- 1. Upload Foto untuk Foto APK -->
         <div>
           <div class="flex items-center justify-between mb-2.5">
-            <label for="input-icon" class="flex items-center gap-2 text-sm font-semibold text-slate-100">
-              <span class="w-6 h-6 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold flex items-center justify-center">01</span>
+            <label for="input-icon" class="font-display flex items-center gap-2 text-sm sm:text-base font-bold text-slate-800">
+              <span class="w-6 h-6 rounded-lg bg-sky-100 border border-sky-200 text-sky-700 text-xs font-extrabold flex items-center justify-center">01</span>
               Upload Foto untuk Ikon APK
             </label>
-            <span class="px-2 py-0.5 rounded-md bg-slate-800/80 text-[11px] font-medium text-slate-400 border border-slate-700/60">PNG / JPG / WEBP</span>
+            <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-[11px] font-bold text-slate-500 border border-slate-200">PNG / JPG / WEBP</span>
           </div>
-          <div id="drop-icon" class="group relative border-2 border-dashed border-slate-700/80 hover:border-emerald-400/70 rounded-2xl p-4 sm:p-5 bg-slate-950/60 hover:bg-slate-950/80 transition-all cursor-pointer">
+          <div id="drop-icon" class="group relative border-2 border-dashed border-slate-300 hover:border-sky-400 rounded-2xl p-4 sm:p-5 bg-slate-50/90 hover:bg-sky-50/40 transition-all cursor-pointer">
             <input id="input-icon" type="file" accept="image/*" class="sr-only" />
             <div class="flex flex-col sm:flex-row items-center gap-4">
-              <div id="icon-preview-box" class="w-20 h-20 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700 group-hover:border-emerald-500/50 flex items-center justify-center overflow-hidden shrink-0 shadow-lg transition-colors">
-                <i data-lucide="image-plus" class="w-8 h-8 text-slate-400 group-hover:text-emerald-400 transition-colors"></i>
+              <div id="icon-preview-box" class="w-20 h-20 rounded-2xl bg-white border border-slate-200 group-hover:border-sky-400 flex items-center justify-center overflow-hidden shrink-0 shadow-sm transition-colors">
+                <i data-lucide="image-plus" class="w-8 h-8 text-slate-400 group-hover:text-sky-500 transition-colors"></i>
               </div>
               <div class="flex-1 text-center sm:text-left min-w-0">
-                <p id="icon-file-label" class="text-sm font-semibold text-slate-100 truncate">
+                <p id="icon-file-label" class="font-display text-sm sm:text-base font-bold text-slate-800 truncate">
                   Klik atau seret foto ke sini untuk ikon APK
                 </p>
-                <p id="icon-file-sub" class="hidden text-xs text-slate-400 mt-1"></p>
-                <div class="mt-3 flex flex-wrap justify-center sm:justify-start gap-2">
-                  <button type="button" id="btn-choose-icon" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-600/70 transition-colors">
+                <p id="icon-file-sub" class="hidden text-xs text-slate-500 mt-1"></p>
+                <div class="mt-3 flex flex-wrap justify-center sm:justify-start gap-2.5">
+                  <button type="button" id="btn-choose-icon" class="neon-btn font-display px-4 py-2 rounded-xl bg-white text-xs font-bold text-slate-900">
                     Pilih Foto
                   </button>
-                  <button type="button" id="btn-clear-icon" class="hidden px-3.5 py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/60 text-xs font-semibold text-rose-300 border border-rose-800/60 transition-colors">
+                  <button type="button" id="btn-clear-icon" class="hidden neon-btn font-display px-4 py-2 rounded-xl bg-rose-50 text-xs font-bold text-rose-700">
                     Hapus Foto
                   </button>
                 </div>
@@ -219,91 +261,91 @@
 
         <!-- 2. Masukan Nama APK -->
         <div>
-          <label for="input-app-name" class="flex items-center gap-2 text-sm font-semibold text-slate-100 mb-2.5">
-            <span class="w-6 h-6 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold flex items-center justify-center">02</span>
+          <label for="input-app-name" class="font-display flex items-center gap-2 text-sm sm:text-base font-bold text-slate-800 mb-2.5">
+            <span class="w-6 h-6 rounded-lg bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-extrabold flex items-center justify-center">02</span>
             Masukan Nama APK
           </label>
           <div class="relative">
             <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <i data-lucide="tag" class="w-4 h-4 text-emerald-400/80"></i>
+              <i data-lucide="tag" class="w-4 h-4 text-emerald-600"></i>
             </div>
             <input
               id="input-app-name"
               type="text"
               placeholder="Contoh: Kasir Pintar Pro"
               maxlength="40"
-              class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-slate-950/80 border border-slate-700/80 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/15 outline-none text-sm sm:text-base font-medium text-white placeholder-slate-500 transition-all"
+              class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-300 focus:bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-500/15 outline-none font-display text-sm sm:text-base font-semibold text-slate-900 placeholder-slate-400 transition-all"
             />
           </div>
-          <p class="text-xs text-slate-400 mt-2 flex items-center gap-1.5 flex-wrap">
+          <p class="text-xs font-medium text-slate-500 mt-2 flex items-center gap-1.5 flex-wrap">
             <span>Output file:</span>
-            <code id="preview-apk-filename" class="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 font-mono-code">AplikasiSaya.apk</code>
+            <code id="preview-apk-filename" class="px-2.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 font-mono-code font-bold">AplikasiSaya.apk</code>
           </p>
         </div>
 
         <!-- 3. Upload File HTML -->
         <div>
           <div class="flex items-center justify-between mb-2.5">
-            <label for="input-html" class="flex items-center gap-2 text-sm font-semibold text-slate-100">
-              <span class="w-6 h-6 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold flex items-center justify-center">03</span>
+            <label for="input-html" class="font-display flex items-center gap-2 text-sm sm:text-base font-bold text-slate-800">
+              <span class="w-6 h-6 rounded-lg bg-purple-100 border border-purple-200 text-purple-700 text-xs font-extrabold flex items-center justify-center">03</span>
               Upload File HTML
             </label>
-            <button type="button" id="btn-load-sample" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 underline underline-offset-4 transition-colors">
+            <button type="button" id="btn-load-sample" class="neon-btn font-display px-3 py-1 rounded-lg bg-white text-[11px] font-bold text-sky-700">
               Gunakan Contoh HTML
             </button>
           </div>
-          <div id="drop-html" class="group relative border-2 border-dashed border-slate-700/80 hover:border-emerald-400/70 rounded-2xl p-5 bg-slate-950/60 hover:bg-slate-950/80 transition-all cursor-pointer">
+          <div id="drop-html" class="group relative border-2 border-dashed border-slate-300 hover:border-purple-400 rounded-2xl p-5 bg-slate-50/90 hover:bg-purple-50/30 transition-all cursor-pointer">
             <input id="input-html" type="file" accept=".html,.htm,text/html" class="sr-only" />
             <div class="flex flex-col sm:flex-row items-center gap-4">
-              <div id="html-icon-box" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700 group-hover:border-emerald-500/50 flex items-center justify-center shrink-0 shadow-md transition-colors">
-                <i data-lucide="file-code-2" class="w-7 h-7 text-slate-400 group-hover:text-emerald-400 transition-colors"></i>
+              <div id="html-icon-box" class="w-14 h-14 rounded-2xl bg-white border border-slate-200 group-hover:border-purple-400 flex items-center justify-center shrink-0 shadow-sm transition-colors">
+                <i data-lucide="file-code-2" class="w-7 h-7 text-slate-400 group-hover:text-purple-600 transition-colors"></i>
               </div>
               <div class="flex-1 text-center sm:text-left min-w-0">
-                <p id="html-file-label" class="text-sm font-semibold text-slate-100 truncate">
+                <p id="html-file-label" class="font-display text-sm sm:text-base font-bold text-slate-800 truncate">
                   Klik atau seret file .html ke sini
                 </p>
-                <p id="html-file-sub" class="text-xs text-slate-400 mt-1">
-                  File HTML Anda akan diekstrak dan dibungkus ke <code class="text-emerald-400">assets/www/index.html</code>.
+                <p id="html-file-sub" class="text-xs text-slate-500 mt-1">
+                  File HTML Anda akan diekstrak dan dibungkus ke <code class="text-sky-600 font-semibold">assets/www/index.html</code>.
                 </p>
               </div>
-              <button type="button" id="btn-choose-html" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-600/70 transition-colors shrink-0">
+              <button type="button" id="btn-choose-html" class="neon-btn font-display px-4 py-2 rounded-xl bg-white text-xs font-bold text-slate-900 shrink-0">
                 Pilih File HTML
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Ringkasan Konfigurasi Aktif (tanpa tulisan Cloud Build) -->
-        <div class="rounded-2xl bg-slate-950/90 border border-slate-800/90 px-4 py-3.5 text-xs text-slate-400">
+        <!-- Ringkasan Konfigurasi Aktif -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3.5 text-xs text-slate-600">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
-              <i data-lucide="package" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-              <span class="truncate">Package: <strong id="summary-pkg" class="text-slate-200 font-mono-code">com.htmltoapk.aplikasisaya</strong></span>
+              <i data-lucide="package" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+              <span class="truncate">Package: <strong id="summary-pkg" class="text-slate-900 font-mono-code">com.htmltoapk.aplikasisaya</strong></span>
             </div>
             <div class="flex items-center gap-3 shrink-0">
-              <span>Versi: <strong id="summary-ver" class="text-slate-200">1.0.0 (1)</strong></span>
-              <span>Orientasi: <strong id="summary-orient" class="text-slate-200">Portrait</strong></span>
+              <span>Versi: <strong id="summary-ver" class="text-slate-900">1.0.0 (1)</strong></span>
+              <span>Orientasi: <strong id="summary-orient" class="text-slate-900">Portrait</strong></span>
             </div>
           </div>
           <span id="summary-mode" class="hidden"></span>
         </div>
 
-        <!-- 4. Dua Tombol di Bawah: BUILD & KONFIGURASI -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+        <!-- 4. Dua Tombol di Bawah: BUILD & KONFIGURASI (Neon Animasi) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
           <button
             type="button"
             id="btn-build"
-            class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 hover:brightness-110 active:scale-[0.98] text-slate-950 font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shadow-xl shadow-emerald-500/25 transition-all"
+            class="neon-btn neon-btn-dark font-display w-full py-3.5 px-5 rounded-2xl bg-slate-950 text-white font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 tracking-wide"
           >
-            <i data-lucide="hammer" class="w-5 h-5"></i>
+            <i data-lucide="hammer" class="w-5 h-5 text-cyan-300"></i>
             BUILD
           </button>
           <button
             type="button"
             id="btn-config"
-            class="w-full py-3.5 px-5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 active:scale-[0.98] text-white font-semibold text-sm sm:text-base border border-slate-700 flex items-center justify-center gap-2 shadow-lg shadow-black/20 transition-all"
+            class="neon-btn font-display w-full py-3.5 px-5 rounded-2xl bg-white text-slate-900 font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 tracking-wide"
           >
-            <i data-lucide="sliders-horizontal" class="w-5 h-5 text-emerald-400"></i>
+            <i data-lucide="sliders-horizontal" class="w-5 h-5 text-purple-600"></i>
             KONFIGURASI
           </button>
         </div>
@@ -591,7 +633,7 @@
       </div>
 
       <div class="px-5 py-4 border-t border-slate-800 flex justify-end gap-2">
-        <button type="button" id="btn-save-config" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition-colors">
+        <button type="button" id="btn-save-config" class="neon-btn neon-btn-dark font-display px-5 py-2.5 rounded-xl bg-slate-950 text-white font-bold text-xs sm:text-sm">
           Simpan Konfigurasi
         </button>
       </div>
@@ -613,6 +655,7 @@
 
   <script>
     const INITIAL_BUILD_LIMIT = 20000000;
+    const DEFAULT_ANDROID_ICON_URL = "data:image/jpeg;base64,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";
     const BUILD_COST = 20;
 
     const state = {
@@ -1178,12 +1221,9 @@ jobs:
       const gradle = generateGradleFiles(appName, cfg);
       const pkgPath = cfg.packageName.replace(/\./g, '/');
 
-      const icon192 = state.iconDataUrl
-        ? await imageFileToPngBytes(state.iconDataUrl, 192)
-        : await generateDefaultIconBytes(appName, 192);
-      const icon96 = state.iconDataUrl
-        ? await imageFileToPngBytes(state.iconDataUrl, 96)
-        : await generateDefaultIconBytes(appName, 96);
+      const effectiveIconUrl = state.iconDataUrl || DEFAULT_ANDROID_ICON_URL;
+      const icon192 = await imageFileToPngBytes(effectiveIconUrl, 192);
+      const icon96 = await imageFileToPngBytes(effectiveIconUrl, 96);
 
       const files = [
         { name: 'build.gradle', data: gradle.rootBuildGradle },
@@ -1510,11 +1550,11 @@ jobs:
         return;
       }
 
-      const appName = $('input-app-name').value.trim();
-      if (!appName) {
-        showToast('Masukan Nama APK terlebih dahulu.', 'error');
-        $('input-app-name').focus();
-        return;
+      const rawName = $('input-app-name').value.trim();
+      const appName = rawName || 'DIKA';
+      if (!rawName && !state.config.packageEditedManually) {
+        state.config.packageName = 'com.htmltoapk.dika';
+        $('cfg-package').value = state.config.packageName;
       }
       if (!state.htmlContent) {
         showToast('Upload file HTML terlebih dahulu (atau klik Gunakan Contoh HTML).', 'error');
@@ -1629,12 +1669,8 @@ jobs:
         $('build-status-dot').className = 'w-3 h-3 rounded-full bg-[#4ade80] border-2 border-black';
         $('build-title').textContent = `Build Selesai — ${safeFileName}`;
 
-        if (state.iconDataUrl) {
-          $('result-device-screen').innerHTML = `<img src="${state.iconDataUrl}" alt="${escapeXml(appName)}" class="w-full h-full object-cover" />`;
-        } else {
-          $('result-device-screen').innerHTML = `<i data-lucide="smartphone" class="w-5 h-5 text-emerald-400"></i>`;
-          lucide.createIcons();
-        }
+        const resultIconUrl = state.iconDataUrl || DEFAULT_ANDROID_ICON_URL;
+        $('result-device-screen').innerHTML = `<img src="${resultIconUrl}" alt="${escapeXml(appName)}" class="w-full h-full object-cover" />`;
         $('result-app-name').textContent = appName;
         $('result-status-badge').textContent = isCloud ? 'SIAP PASANG' : 'PROYEK ZIP';
         $('result-file-meta').textContent = `${safeFileName} • ${formatBytes(finalBlob.size)}`;
