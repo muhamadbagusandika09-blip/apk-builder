@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<!-- Dibungkus oleh HTML to APK Studio -->
+<meta name="apk-app-name" content="DIKA" />
+<meta name="apk-package" content="com.htmltoapk.dika" />
+<meta name="theme-color" content="#10b981" />
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTML to APK Builder — Studio Konverter Web ke Android</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .dropzone-active {
+      border-color: #10b981 !important;
+      background-color: rgba(16, 185, 129, 0.08) !important;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .animate-pulse-dot {
+      animation: pulse-dot 1.2s ease-in-out infinite;
+    }
+    .terminal-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .terminal-scroll::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    .terminal-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Top Navigation -->
+  <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+          <i data-lucide="smartphone" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">HTML to APK Studio</h1>
+          <p class="text-xs text-slate-400 truncate">Pembungkus HTML, Ikon &amp; Manifest ke APK Siap Pasang</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="nav-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-900 border border-slate-700/80 text-slate-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Dasbor
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== HALAMAN DASBOR ==================== -->
+    <section id="view-dashboard" class="space-y-6">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-2xl shadow-black/30 space-y-6">
+
+        <!-- 1. Upload Foto untuk Foto APK -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="input-icon" class="block text-sm font-semibold text-slate-200">
+              1. Upload Foto untuk Ikon APK
+            </label>
+            <span class="text-xs text-slate-400">PNG / JPG / WEBP</span>
+          </div>
+          <div id="drop-icon" class="relative border-2 border-dashed border-slate-700 hover:border-emerald-500/70 rounded-xl p-4 sm:p-5 bg-slate-950/60 transition-colors cursor-pointer">
+            <input id="input-icon" type="file" accept="image/*" class="sr-only" />
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+              <div id="icon-preview-box" class="w-20 h-20 rounded-2xl bg-slate-900 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
+                <i data-lucide="image-plus" class="w-8 h-8 text-slate-500"></i>
+              </div>
+              <div class="flex-1 text-center sm:text-left min-w-0">
+                <p id="icon-file-label" class="text-sm font-medium text-slate-200 truncate">
+                  Klik atau seret foto ke sini untuk ikon APK
+                </p>
+                <p id="icon-file-sub" class="text-xs text-slate-400 mt-1">
+                  Foto akan dikonversi otomatis menjadi <code class="text-emerald-400">ic_launcher.png</code> di dalam APK.
+                </p>
+                <div class="mt-3 flex flex-wrap justify-center sm:justify-start gap-2">
+                  <button type="button" id="btn-choose-icon" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition-colors">
+                    Pilih Foto
+                  </button>
+                  <button type="button" id="btn-clear-icon" class="hidden px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/60 text-xs font-medium text-rose-300 border border-rose-800/60 transition-colors">
+                    Hapus Foto
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Masukan Nama APK -->
+        <div>
+          <label for="input-app-name" class="block text-sm font-semibold text-slate-200 mb-2">
+            2. Masukan Nama APK
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+              <i data-lucide="tag" class="w-4 h-4 text-slate-400"></i>
+            </div>
+            <input
+              id="input-app-name"
+              type="text"
+              placeholder="Contoh: Kasir Pintar Pro"
+              maxlength="40"
+              class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm sm:text-base text-white placeholder-slate-500 transition-all"
+            />
+          </div>
+          <p class="text-xs text-slate-400 mt-1.5">
+            Nama ini akan ditulis ke <code class="text-slate-300">AndroidManifest.xml</code>, <code class="text-slate-300">strings.xml</code>, dan menjadi nama file <code id="preview-apk-filename" class="text-emerald-400">AplikasiSaya.apk</code>.
+          </p>
+        </div>
+
+        <!-- 3. Upload File HTML -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="input-html" class="block text-sm font-semibold text-slate-200">
+              3. Upload File HTML
+            </label>
+            <button type="button" id="btn-load-sample" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 underline underline-offset-2 transition-colors">
+              Gunakan Contoh HTML
+            </button>
+          </div>
+          <div id="drop-html" class="relative border-2 border-dashed border-slate-700 hover:border-emerald-500/70 rounded-xl p-5 bg-slate-950/60 transition-colors cursor-pointer">
+            <input id="input-html" type="file" accept=".html,.htm,text/html" class="sr-only" />
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+              <div id="html-icon-box" class="w-14 h-14 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center shrink-0">
+                <i data-lucide="file-code-2" class="w-7 h-7 text-slate-400"></i>
+              </div>
+              <div class="flex-1 text-center sm:text-left min-w-0">
+                <p id="html-file-label" class="text-sm font-medium text-slate-200 truncate">
+                  Klik atau seret file .html ke sini
+                </p>
+                <p id="html-file-sub" class="text-xs text-slate-400 mt-1">
+                  File HTML Anda akan diekstrak dan dibungkus ke <code class="text-emerald-400">assets/www/index.html</code>.
+                </p>
+              </div>
+              <button type="button" id="btn-choose-html" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition-colors shrink-0">
+                Pilih File HTML
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ringkasan Konfigurasi Aktif -->
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800 px-4 py-3 space-y-1.5 text-xs text-slate-400">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <i data-lucide="package" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+              <span class="truncate">Package: <strong id="summary-pkg" class="text-slate-200 font-mono-code">com.htmltoapk.aplikasisaya</strong></span>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <span>Versi: <strong id="summary-ver" class="text-slate-200">1.0.0 (1)</strong></span>
+              <span>Orientasi: <strong id="summary-orient" class="text-slate-200">Portrait</strong></span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+            <span id="summary-mode" class="text-[11px] text-amber-300 flex items-center gap-1.5">
+              <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+              Cloud Build (GitHub Actions): Belum diatur — klik KONFIGURASI
+            </span>
+          </div>
+        </div>
+
+        <!-- 4. Dua Tombol di Bawah: BUILD & KONFIGURASI -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <button
+            type="button"
+            id="btn-build"
+            class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.99] text-slate-950 font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition-all"
+          >
+            <i data-lucide="hammer" class="w-5 h-5"></i>
+            BUILD
+          </button>
+          <button
+            type="button"
+            id="btn-config"
+            class="w-full py-3.5 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-white font-semibold text-sm sm:text-base border border-slate-700 flex items-center justify-center gap-2 transition-all"
+          >
+            <i data-lucide="sliders-horizontal" class="w-5 h-5 text-slate-300"></i>
+            KONFIGURASI
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== HALAMAN BUILD & TERMINAL ==================== -->
+    <section id="view-build" class="hidden space-y-5">
+
+      <!-- Header Status Build -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span id="build-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse-dot"></span>
+              <span id="build-title">Mengekstrak HTML menjadi APK...</span>
+            </h2>
+            <p id="build-subtitle" class="text-xs text-slate-400 mt-0.5">
+              Memproses manifest, aset HTML, ikon, dan pengemasan APK.
+            </p>
+          </div>
+          <button type="button" id="btn-back-dashboard" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 flex items-center gap-1.5 transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            Kembali ke Dasbor
+          </button>
+        </div>
+
+        <!-- 4 Tahapan Pipeline -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div id="step-1" class="step-card rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-xs">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-semibold text-slate-300">1. Ekstrak HTML</span>
+              <span class="step-badge text-slate-500">Menunggu</span>
+            </div>
+            <p class="text-[11px] text-slate-500">Validasi &amp; parsing DOM</p>
+          </div>
+          <div id="step-2" class="step-card rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-xs">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-semibold text-slate-300">2. Modif Manifest</span>
+              <span class="step-badge text-slate-500">Menunggu</span>
+            </div>
+            <p class="text-[11px] text-slate-500">AndroidManifest.xml</p>
+          </div>
+          <div id="step-3" class="step-card rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-xs">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-semibold text-slate-300">3. HTML ke APK</span>
+              <span class="step-badge text-slate-500">Menunggu</span>
+            </div>
+            <p class="text-[11px] text-slate-500">Injeksi WebView &amp; Ikon</p>
+          </div>
+          <div id="step-4" class="step-card rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-xs">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-semibold text-slate-300">4. Bungkus APK</span>
+              <span class="step-badge text-slate-500">Menunggu</span>
+            </div>
+            <p class="text-[11px] text-slate-500">Kompilasi APK Android</p>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+          <div id="build-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <!-- Terminal Output -->
+        <div class="rounded-xl border border-slate-800 bg-[#070b14] overflow-hidden shadow-inner">
+          <div class="px-4 py-2 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+              <span class="ml-2 text-xs font-mono-code text-slate-400">apk-builder-terminal</span>
+            </div>
+            <span id="terminal-percent" class="text-xs font-mono-code text-emerald-400">0%</span>
+          </div>
+          <div id="terminal-log" class="p-4 h-64 overflow-y-auto terminal-scroll font-mono-code text-xs leading-relaxed space-y-1 text-slate-300">
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== HASIL SELESAI DI BAWAH TERMINAL ==================== -->
+      <!-- Layout: Logo Device di kiri | Nama APK yang disesuaikan | Tombol UNDUH di kanan -->
+      <div id="build-result-card" class="hidden bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/40 border border-emerald-500/40 rounded-2xl p-4 sm:p-5 shadow-2xl shadow-emerald-950/30">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+
+          <!-- Kiri: Logo Device + Ikon APK + Nama APK -->
+          <div class="flex items-center gap-4 min-w-0 w-full sm:w-auto">
+            <div class="relative w-14 h-16 rounded-xl bg-slate-950 border-2 border-emerald-500/60 flex flex-col items-center justify-center p-1.5 shrink-0 shadow-lg shadow-emerald-500/10">
+              <div class="w-4 h-0.5 rounded-full bg-slate-700 mb-1"></div>
+              <div id="result-device-screen" class="w-9 h-9 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center overflow-hidden">
+                <i data-lucide="smartphone" class="w-5 h-5 text-emerald-400"></i>
+              </div>
+              <div class="w-2 h-2 rounded-full bg-slate-700 mt-1"></div>
+            </div>
+
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 id="result-app-name" class="text-base sm:text-lg font-bold text-white truncate">
+                  AplikasiSaya
+                </h3>
+                <span id="result-status-badge" class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300">
+                  SIAP PASANG
+                </span>
+              </div>
+              <p id="result-file-meta" class="text-xs text-slate-400 font-mono-code mt-0.5 truncate">
+                AplikasiSaya.apk • 0 KB
+              </p>
+              <p id="result-pkg-meta" class="text-[11px] text-slate-500 truncate">
+                com.htmltoapk.aplikasisaya • v1.0.0
+              </p>
+            </div>
+          </div>
+
+          <!-- Kanan: Tombol UNDUH -->
+          <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
+            <button
+              type="button"
+              id="btn-inspect-manifest"
+              class="px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition-colors"
+              title="Lihat AndroidManifest.xml"
+            >
+              Manifest
+            </button>
+            <button
+              type="button"
+              id="btn-download-apk"
+              class="flex-1 sm:flex-initial px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-[0.98] text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 transition-all"
+            >
+              <i data-lucide="download" class="w-4 h-4"></i>
+              UNDUH
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ==================== MODAL KONFIGURASI ==================== -->
+  <div id="modal-config" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="sliders-horizontal" class="w-5 h-5 text-emerald-400"></i>
+          <h2 class="text-base font-bold text-white">Konfigurasi APK &amp; Cloud Build</h2>
+        </div>
+        <button type="button" id="btn-close-config" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-sm">
+
+        <!-- Mode Build -->
+        <div class="rounded-xl bg-slate-950/90 border border-emerald-500/30 p-4 space-y-3">
+          <div>
+            <label for="cfg-build-mode" class="block text-xs font-bold text-emerald-300 mb-1.5">Mode Pembuatan APK</label>
+            <select id="cfg-build-mode" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 outline-none text-xs text-white">
+              <option value="cloud" selected>Cloud Build GitHub Actions (APK Asli Siap Pasang di HP)</option>
+              <option value="gradle-zip">Ekspor Proyek Android Studio / Gradle (.zip)</option>
+            </select>
+          </div>
+
+          <div id="cloud-config-fields" class="space-y-3 pt-1">
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              Isi repositori GitHub kosong/proyek dan Personal Access Token (izin <code class="text-emerald-300">repo</code> &amp; <code class="text-emerald-300">workflow</code>) agar website ini bisa mengompilasi APK Android asli lewat server gratis GitHub:
+            </p>
+            <div>
+              <label for="cfg-gh-repo" class="block text-xs font-semibold text-slate-300 mb-1">Repositori GitHub (username/nama-repo)</label>
+              <input id="cfg-gh-repo" type="text" placeholder="contoh: budi/html-apk-builder" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 outline-none font-mono-code text-xs text-white" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div class="sm:col-span-2">
+                <label for="cfg-gh-token" class="block text-xs font-semibold text-slate-300 mb-1">GitHub Token (ghp_... / github_pat_...)</label>
+                <input id="cfg-gh-token" type="password" placeholder="Tempel token GitHub Anda" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 outline-none font-mono-code text-xs text-white" />
+              </div>
+              <div>
+                <label for="cfg-gh-branch" class="block text-xs font-semibold text-slate-300 mb-1">Branch</label>
+                <input id="cfg-gh-branch" type="text" value="main" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-500 outline-none font-mono-code text-xs text-white" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="cfg-package" class="block text-xs font-semibold text-slate-300 mb-1.5">Package Name (Application ID)</label>
+          <input id="cfg-package" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 outline-none font-mono-code text-xs text-white" value="com.htmltoapk.aplikasisaya" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="cfg-version-name" class="block text-xs font-semibold text-slate-300 mb-1.5">Version Name</label>
+            <input id="cfg-version-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 outline-none text-xs text-white" value="1.0.0" />
+          </div>
+          <div>
+            <label for="cfg-version-code" class="block text-xs font-semibold text-slate-300 mb-1.5">Version Code</label>
+            <input id="cfg-version-code" type="number" min="1" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 outline-none text-xs text-white" value="1" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="cfg-min-sdk" class="block text-xs font-semibold text-slate-300 mb-1.5">Min SDK</label>
+            <select id="cfg-min-sdk" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 outline-none text-xs text-white">
+              <option value="21">API 21 (Android 5.0)</option>
+              <option value="24" selected>API 24 (Android 7.0)</option>
+              <option value="26">API 26 (Android 8.0)</option>
+              <option value="29">API 29 (Android 10)</option>
+            </select>
+          </div>
+          <div>
+            <label for="cfg-target-sdk" class="block text-xs font-semibold text-slate-300 mb-1.5">Target SDK</label>
+            <select id="cfg-target-sdk" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 outline-none text-xs text-white">
+              <option value="33">API 33 (Android 13)</option>
+              <option value="34" selected>API 34 (Android 14)</option>
+              <option value="35">API 35 (Android 15)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="cfg-orientation" class="block text-xs font-semibold text-slate-300 mb-1.5">Orientasi Layar</label>
+            <select id="cfg-orientation" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-500 outline-none text-xs text-white">
+              <option value="portrait" selected>Portrait</option>
+              <option value="landscape">Landscape</option>
+              <option value="unspecified">Otomatis (Sensor)</option>
+            </select>
+          </div>
+          <div>
+            <label for="cfg-theme-color" class="block text-xs font-semibold text-slate-300 mb-1.5">Warna Tema Status Bar</label>
+            <div class="flex items-center gap-2">
+              <input id="cfg-theme-color" type="color" value="#10b981" class="h-9 w-12 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer" />
+              <span id="cfg-theme-hex" class="text-xs font-mono-code text-slate-300">#10b981</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <span class="block text-xs font-semibold text-slate-300">Izin &amp; Fitur WebView</span>
+          <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer">
+            <input id="cfg-perm-internet" type="checkbox" checked class="rounded border-slate-600 bg-slate-950 text-emerald-500 focus:ring-emerald-500" />
+            <span>android.permission.INTERNET &amp; ACCESS_NETWORK_STATE</span>
+          </label>
+          <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer">
+            <input id="cfg-perm-storage" type="checkbox" class="rounded border-slate-600 bg-slate-950 text-emerald-500 focus:ring-emerald-500" />
+            <span>android.permission.READ_EXTERNAL_STORAGE</span>
+          </label>
+          <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer">
+            <input id="cfg-perm-camera" type="checkbox" class="rounded border-slate-600 bg-slate-950 text-emerald-500 focus:ring-emerald-500" />
+            <span>android.permission.CAMERA</span>
+          </label>
+          <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer">
+            <input id="cfg-fullscreen" type="checkbox" class="rounded border-slate-600 bg-slate-950 text-emerald-500 focus:ring-emerald-500" />
+            <span>Mode Layar Penuh (Fullscreen WebView)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="px-5 py-4 border-t border-slate-800 flex justify-end gap-2">
+        <button type="button" id="btn-save-config" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition-colors">
+          Simpan Konfigurasi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL INSPEK MANIFEST ==================== -->
+  <div id="modal-manifest" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h2 class="text-sm sm:text-base font-bold text-white font-mono-code">AndroidManifest.xml</h2>
+        <button type="button" id="btn-close-manifest" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <pre id="manifest-preview-code" class="p-5 overflow-auto text-xs font-mono-code text-emerald-300 bg-slate-950/90 leading-relaxed"></pre>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      appName: '',
+      iconFile: null,
+      iconDataUrl: null,
+      htmlFile: null,
+      htmlFileName: '',
+      htmlContent: '',
+      config: {
+        buildMode: 'cloud',
+        ghRepo: '',
+        ghToken: '',
+        ghBranch: 'main',
+        packageName: 'com.htmltoapk.aplikasisaya',
+        packageEditedManually: false,
+        versionName: '1.0.0',
+        versionCode: '1',
+        minSdk: '24',
+        targetSdk: '34',
+        orientation: 'portrait',
+        themeColor: '#10b981',
+        permInternet: true,
+        permStorage: false,
+        permCamera: false,
+        fullscreen: false
+      },
+      buildResult: {
+        blob: null,
+        fileName: '',
+        manifestXml: '',
+        sizeBytes: 0,
+        isRealApk: false
+      },
+      isBuilding: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function loadSavedCloudConfig() {
+      try {
+        const raw = localStorage.getItem('html_to_apk_gh_cfg');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.ghRepo) state.config.ghRepo = parsed.ghRepo;
+          if (parsed.ghToken) state.config.ghToken = parsed.ghToken;
+          if (parsed.ghBranch) state.config.ghBranch = parsed.ghBranch;
+          if (parsed.buildMode) state.config.buildMode = parsed.buildMode;
+          $('cfg-gh-repo').value = state.config.ghRepo;
+          $('cfg-gh-token').value = state.config.ghToken;
+          $('cfg-gh-branch').value = state.config.ghBranch;
+          $('cfg-build-mode').value = state.config.buildMode;
+        }
+      } catch (_) {}
+    }
+
+    function saveCloudConfig() {
+      try {
+        localStorage.setItem('html_to_apk_gh_cfg', JSON.stringify({
+          ghRepo: state.config.ghRepo,
+          ghToken: state.config.ghToken,
+          ghBranch: state.config.ghBranch,
+          buildMode: state.config.buildMode
+        }));
+      } catch (_) {}
+    }
+
+    function showToast(message, type = 'info') {
+      const container = $('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-800 border-slate-600 text-slate-100',
+        success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-500/60 text-rose-200'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 3400);
+    }
+
+    function sanitizeFileName(name) {
+      const clean = (name || 'AplikasiSaya').trim().replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_');
+      return clean || 'AplikasiSaya';
+    }
+
+    function sanitizePackageSlug(name) {
+      let slug = (name || 'aplikasisaya').toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (!slug || /^[0-9]/.test(slug)) slug = 'app' + slug;
+      return slug;
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function escapeXml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function uint8ToBase64(bytes) {
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    // ==================== CRC32 & ZIP BUILDER / EXTRACTOR ====================
+    const CRC_TABLE = (() => {
+      const table = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        table[i] = c >>> 0;
+      }
+      return table;
+    })();
+
+    function crc32(bytes) {
+      let crc = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    function buildZipArchive(entries, mimeType = 'application/zip') {
+      const encoder = new TextEncoder();
+      const localChunks = [];
+      const centralChunks = [];
+      let offset = 0;
+
+      const now = new Date();
+      const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xffff;
+      const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xffff;
+
+      for (const entry of entries) {
+        const nameBytes = encoder.encode(entry.name);
+        const dataBytes = entry.data instanceof Uint8Array ? entry.data : encoder.encode(entry.data);
+        const crc = crc32(dataBytes);
+        const size = dataBytes.length;
+
+        const localHeader = new ArrayBuffer(30);
+        const lv = new DataView(localHeader);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, dosTime, true);
+        lv.setUint16(12, dosDate, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+
+        localChunks.push(new Uint8Array(localHeader), nameBytes, dataBytes);
+
+        const centralHeader = new ArrayBuffer(46);
+        const cv = new DataView(centralHeader);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, dosTime, true);
+        cv.setUint16(14, dosDate, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+
+        centralChunks.push(new Uint8Array(centralHeader), nameBytes);
+        offset += 30 + nameBytes.length + size;
+      }
+
+      let centralSize = 0;
+      for (const c of centralChunks) centralSize += c.length;
+
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localChunks, ...centralChunks, new Uint8Array(eocd)], { type: mimeType });
+    }
+
+    async function extractApkFromArtifactZip(zipBuffer) {
+      const view = new DataView(zipBuffer);
+      const bytes = new Uint8Array(zipBuffer);
+      const decoder = new TextDecoder();
+
+      // Cari End of Central Directory (EOCD)
+      let eocdOffset = -1;
+      for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+        if (view.getUint32(i, true) === 0x06054b50) {
+          eocdOffset = i;
+          break;
+        }
+      }
+      if (eocdOffset === -1) {
+        throw new Error('Format ZIP artifact tidak valid.');
+      }
+
+      const cdOffset = view.getUint32(eocdOffset + 16, true);
+      const totalEntries = view.getUint16(eocdOffset + 10, true);
+      let ptr = cdOffset;
+
+      for (let i = 0; i < totalEntries; i++) {
+        if (view.getUint32(ptr, true) !== 0x02014b50) break;
+        const method = view.getUint16(ptr + 10, true);
+        const compSize = view.getUint32(ptr + 20, true);
+        const nameLen = view.getUint16(ptr + 28, true);
+        const extraLen = view.getUint16(ptr + 30, true);
+        const commentLen = view.getUint16(ptr + 32, true);
+        const localHeaderOffset = view.getUint32(ptr + 42, true);
+        const fileName = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+
+        if (fileName.endsWith('.apk')) {
+          const lhNameLen = view.getUint16(localHeaderOffset + 26, true);
+          const lhExtraLen = view.getUint16(localHeaderOffset + 28, true);
+          const dataStart = localHeaderOffset + 30 + lhNameLen + lhExtraLen;
+          const compBytes = bytes.subarray(dataStart, dataStart + compSize);
+
+          if (method === 0) {
+            return new Blob([compBytes], { type: 'application/vnd.android.package-archive' });
+          } else if (method === 8) {
+            if (typeof DecompressionStream === 'undefined') {
+              throw new Error('Browser tidak mendukung DecompressionStream untuk mengekstrak APK.');
+            }
+            const ds = new DecompressionStream('deflate-raw');
+            const outBuf = await new Response(new Blob([compBytes]).stream().pipeThrough(ds)).arrayBuffer();
+            return new Blob([outBuf], { type: 'application/vnd.android.package-archive' });
+          }
+          throw new Error(`Metode kompresi ZIP (${method}) tidak didukung.`);
+        }
+        ptr += 46 + nameLen + extraLen + commentLen;
+      }
+      throw new Error('File .apk tidak ditemukan di dalam artifact.');
+    }
+
+    // ==================== ICON PROCESSING ====================
+    function imageFileToPngBytes(dataUrl, size = 192) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, size, size);
+          const scale = Math.max(size / img.width, size / img.height);
+          const w = img.width * scale;
+          const h = img.height * scale;
+          ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+          canvas.toBlob(async (blob) => {
+            const buf = await blob.arrayBuffer();
+            resolve(new Uint8Array(buf));
+          }, 'image/png');
+        };
+        img.onerror = () => resolve(generateDefaultIconBytes(state.appName, size));
+        img.src = dataUrl;
+      });
+    }
+
+    function generateDefaultIconBytes(appName, size = 192) {
+      return new Promise((resolve) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, state.config.themeColor || '#10b981');
+        grad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        const initials = (appName || 'AP').trim().slice(0, 2).toUpperCase();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold ${Math.round(size * 0.42)}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(initials, size / 2, size / 2 + 4);
+
+        canvas.toBlob(async (blob) => {
+          const buf = await blob.arrayBuffer();
+          resolve(new Uint8Array(buf));
+        }, 'image/png');
+      });
+    }
+
+    // ==================== ANDROID GRADLE PROJECT GENERATOR ====================
+    function generateAndroidManifest(appName, cfg) {
+      const permissions = [];
+      if (cfg.permInternet) {
+        permissions.push('    <uses-permission android:name="android.permission.INTERNET" />');
+        permissions.push('    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />');
+      }
+      if (cfg.permStorage) {
+        permissions.push('    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />');
+      }
+      if (cfg.permCamera) {
+        permissions.push('    <uses-permission android:name="android.permission.CAMERA" />');
+      }
+
+      const theme = cfg.fullscreen
+        ? '@android:style/Theme.NoTitleBar.Fullscreen'
+        : '@android:style/Theme.DeviceDefault.Light.NoActionBar';
+
+      return `<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+${permissions.join('\n')}
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:usesCleartextTraffic="true"
+        android:theme="${theme}">
+
+        <activity
+            android:name=".MainActivity"
+            android:label="@string/app_name"
+            android:screenOrientation="${escapeXml(cfg.orientation)}"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+`;
+    }
+
+    function generateMainActivityJava(cfg) {
+      return `package ${cfg.packageName};
+
+import android.app.Activity;
+import android.graphics.Color;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.Window;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+public class MainActivity extends Activity {
+    private WebView webView;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            Window window = getWindow();
+            window.setStatusBarColor(Color.parseColor("${cfg.themeColor}"));
+        }
+
+        webView = new WebView(this);
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setAllowFileAccess(true);
+        settings.setAllowContentAccess(true);
+        settings.setDatabaseEnabled(true);
+        settings.setUseWideViewPort(true);
+        settings.setLoadWithOverviewMode(true);
+
+        webView.setWebViewClient(new WebViewClient());
+        webView.setWebChromeClient(new WebChromeClient());
+        webView.loadUrl("file:///android_asset/www/index.html");
+        setContentView(webView);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
+    }
+}
+`;
+    }
+
+    function generateGradleFiles(appName, cfg) {
+      const rootBuildGradle = `buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.2.2'
+    }
+}
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+`;
+
+      const settingsGradle = `rootProject.name = "${escapeXml(appName)}"
+include ':app'
+`;
+
+      const gradleProperties = `org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+android.useAndroidX=true
+`;
+
+      const appBuildGradle = `plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace '${cfg.packageName}'
+    compileSdk ${cfg.targetSdk}
+
+    defaultConfig {
+        applicationId "${cfg.packageName}"
+        minSdk ${cfg.minSdk}
+        targetSdk ${cfg.targetSdk}
+        versionCode ${cfg.versionCode}
+        versionName "${cfg.versionName}"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+`;
+
+      const workflowYml = `name: Build Android APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.5'
+
+      - name: Build Signed Debug APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+`;
+
+      return { rootBuildGradle, settingsGradle, gradleProperties, appBuildGradle, workflowYml };
+    }
+
+    function generateStringsXml(appName) {
+      return `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">${escapeXml(appName)}</string>
+</resources>
+`;
+    }
+
+    function prepareWrappedHtml(rawHtml, appName, cfg) {
+      const metaBlock = `\n<!-- Dibungkus oleh HTML to APK Studio -->\n<meta name="apk-app-name" content="${escapeXml(appName)}" />\n<meta name="apk-package" content="${escapeXml(cfg.packageName)}" />\n<meta name="theme-color" content="${escapeXml(cfg.themeColor)}" />\n`;
+      if (/<head[^>]*>/i.test(rawHtml)) {
+        return rawHtml.replace(/<head[^>]*>/i, (match) => match + metaBlock);
+      }
+      return `<!DOCTYPE html><html><head><meta charset="utf-8">${metaBlock}<title>${escapeXml(appName)}</title></head><body>${rawHtml}</body></html>`;
+    }
+
+    async function buildAndroidProjectFiles(appName) {
+      const cfg = state.config;
+      const manifestXml = generateAndroidManifest(appName, cfg);
+      const stringsXml = generateStringsXml(appName);
+      const wrappedHtml = prepareWrappedHtml(state.htmlContent, appName, cfg);
+      const mainActivity = generateMainActivityJava(cfg);
+      const gradle = generateGradleFiles(appName, cfg);
+      const pkgPath = cfg.packageName.replace(/\./g, '/');
+
+      const icon192 = state.iconDataUrl
+        ? await imageFileToPngBytes(state.iconDataUrl, 192)
+        : await generateDefaultIconBytes(appName, 192);
+      const icon96 = state.iconDataUrl
+        ? await imageFileToPngBytes(state.iconDataUrl, 96)
+        : await generateDefaultIconBytes(appName, 96);
+
+      const files = [
+        { name: 'build.gradle', data: gradle.rootBuildGradle },
+        { name: 'settings.gradle', data: gradle.settingsGradle },
+        { name: 'gradle.properties', data: gradle.gradleProperties },
+        { name: 'app/build.gradle', data: gradle.appBuildGradle },
+        { name: 'app/src/main/AndroidManifest.xml', data: manifestXml },
+        { name: `app/src/main/java/${pkgPath}/MainActivity.java`, data: mainActivity },
+        { name: 'app/src/main/res/values/strings.xml', data: stringsXml },
+        { name: 'app/src/main/res/mipmap-xxxhdpi/ic_launcher.png', data: icon192 },
+        { name: 'app/src/main/res/mipmap-xhdpi/ic_launcher.png', data: icon96 },
+        { name: 'app/src/main/assets/www/index.html', data: wrappedHtml },
+        { name: '.github/workflows/build-apk.yml', data: gradle.workflowYml }
+      ];
+
+      return { files, manifestXml };
+    }
+
+    // ==================== GITHUB ACTIONS API ====================
+    async function ghFetch(url, token, options = {}) {
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+          ...(options.headers || {})
+        }
+      });
+      if (!res.ok) {
+        let msg = `HTTP ${res.status}`;
+        try {
+          const errJson = await res.json();
+          if (errJson && errJson.message) msg = errJson.message;
+        } catch (_) {}
+        throw new Error(`GitHub API: ${msg}`);
+      }
+      return res;
+    }
+
+    async function pushProjectToGitHub(repo, branch, token, files) {
+      const baseApi = `https://api.github.com/repos/${repo}`;
+      let parentSha = null;
+
+      try {
+        const refRes = await ghFetch(`${baseApi}/git/ref/heads/${branch}`, token);
+        const refData = await refRes.json();
+        parentSha = refData.object.sha;
+      } catch (err) {
+        // Jika repo masih kosong, inisialisasi README terlebih dahulu
+        await ghFetch(`${baseApi}/contents/README.md`, token, {
+          method: 'PUT',
+          body: JSON.stringify({
+            message: 'Inisialisasi proyek HTML to APK',
+            content: btoa('# HTML to APK Project\n'),
+            branch
+          })
+        });
+        const refRes2 = await ghFetch(`${baseApi}/git/ref/heads/${branch}`, token);
+        const refData2 = await refRes2.json();
+        parentSha = refData2.object.sha;
+      }
+
+      const encoder = new TextEncoder();
+      const treeItems = [];
+
+      for (const f of files) {
+        const bytes = f.data instanceof Uint8Array ? f.data : encoder.encode(f.data);
+        const blobRes = await ghFetch(`${baseApi}/git/blobs`, token, {
+          method: 'POST',
+          body: JSON.stringify({
+            content: uint8ToBase64(bytes),
+            encoding: 'base64'
+          })
+        });
+        const blobData = await blobRes.json();
+        treeItems.push({
+          path: f.name,
+          mode: '100644',
+          type: 'blob',
+          sha: blobData.sha
+        });
+      }
+
+      const treeRes = await ghFetch(`${baseApi}/git/trees`, token, {
+        method: 'POST',
+        body: JSON.stringify({ tree: treeItems })
+      });
+      const treeData = await treeRes.json();
+
+      const commitRes = await ghFetch(`${baseApi}/git/commits`, token, {
+        method: 'POST',
+        body: JSON.stringify({
+          message: `Build APK: ${state.appName} (${new Date().toISOString()})`,
+          tree: treeData.sha,
+          parents: [parentSha]
+        })
+      });
+      const commitData = await commitRes.json();
+
+      await ghFetch(`${baseApi}/git/refs/heads/${branch}`, token, {
+        method: 'PATCH',
+        body: JSON.stringify({ sha: commitData.sha, force: true })
+      });
+
+      return commitData.sha;
+    }
+
+    async function waitForWorkflowAndDownloadApk(repo, commitSha, token) {
+      const baseApi = `https://api.github.com/repos/${repo}`;
+      let runId = null;
+
+      // Tunggu run muncul untuk commitSha
+      for (let attempt = 0; attempt < 15; attempt++) {
+        await delay(3000);
+        const runsRes = await ghFetch(`${baseApi}/actions/runs?event=push&per_page=5`, token);
+        const runsData = await runsRes.json();
+        const matched = (runsData.workflow_runs || []).find((r) => r.head_sha === commitSha);
+        if (matched) {
+          runId = matched.id;
+          break;
+        }
+      }
+
+      if (!runId) {
+        throw new Error('Workflow GitHub Actions belum terdeteksi. Pastikan GitHub Actions aktif & token punya izin workflow.');
+      }
+
+      appendLog(`Workflow berjalan (Run ID: ${runId}). Menunggu kompilasi Gradle &amp; Android SDK...`, 'text-cyan-300');
+
+      // Polling status build sampai selesai
+      for (let poll = 0; poll < 60; poll++) {
+        await delay(5000);
+        const runRes = await ghFetch(`${baseApi}/actions/runs/${runId}`, token);
+        const run = await runRes.json();
+        appendLog(`Status GitHub Actions: <span class="text-amber-300">${run.status}</span>${run.conclusion ? ' (' + run.conclusion + ')' : ''}...`);
+
+        if (run.status === 'completed') {
+          if (run.conclusion !== 'success') {
+            throw new Error(`Kompilasi Android gagal di GitHub Actions (${run.conclusion}). Cek tab Actions di repo Anda.`);
+          }
+          break;
+        }
+      }
+
+      // Ambil artifact APK
+      const artRes = await ghFetch(`${baseApi}/actions/runs/${runId}/artifacts`, token);
+      const artData = await artRes.json();
+      const apkArt = (artData.artifacts || []).find((a) => a.name === 'app-apk') || (artData.artifacts || [])[0];
+      if (!apkArt) {
+        throw new Error('Artifact APK tidak ditemukan setelah build selesai.');
+      }
+
+      appendLog(`Mengunduh APK asli terkompilasi (${formatBytes(apkArt.size_in_bytes)})...`, 'text-emerald-300');
+      const dlRes = await fetch(apkArt.archive_download_url, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!dlRes.ok) {
+        throw new Error(`Gagal mengunduh artifact (HTTP ${dlRes.status}).`);
+      }
+      const zipBuf = await dlRes.arrayBuffer();
+      return await extractApkFromArtifactZip(zipBuf);
+    }
+
+    // ==================== UI SYNC & HANDLERS ====================
+    function syncSummary() {
+      const name = $('input-app-name').value.trim();
+      state.appName = name;
+      const safeName = sanitizeFileName(name || 'AplikasiSaya');
+      const isCloud = state.config.buildMode === 'cloud';
+      $('preview-apk-filename').textContent = isCloud ? `${safeName}.apk` : `${safeName}-android-project.zip`;
+
+      if (!state.config.packageEditedManually) {
+        state.config.packageName = `com.htmltoapk.${sanitizePackageSlug(name)}`;
+        $('cfg-package').value = state.config.packageName;
+      }
+
+      $('summary-pkg').textContent = state.config.packageName;
+      $('summary-ver').textContent = `${state.config.versionName} (${state.config.versionCode})`;
+      const orientMap = { portrait: 'Portrait', landscape: 'Landscape', unspecified: 'Otomatis' };
+      $('summary-orient').textContent = orientMap[state.config.orientation] || 'Portrait';
+
+      if (isCloud) {
+        if (state.config.ghRepo && state.config.ghToken) {
+          $('summary-mode').className = 'text-[11px] text-emerald-400 flex items-center gap-1.5';
+          $('summary-mode').innerHTML = `<i data-lucide="cloud-check" class="w-3.5 h-3.5"></i> Cloud Build Siap: ${escapeXml(state.config.ghRepo)} (APK Siap Pasang)`;
+        } else {
+          $('summary-mode').className = 'text-[11px] text-amber-300 flex items-center gap-1.5';
+          $('summary-mode').innerHTML = `<i data-lucide="cloud" class="w-3.5 h-3.5"></i> Cloud Build (GitHub Actions): Isi Repo &amp; Token di KONFIGURASI`;
+        }
+      } else {
+        $('summary-mode').className = 'text-[11px] text-cyan-300 flex items-center gap-1.5';
+        $('summary-mode').innerHTML = `<i data-lucide="folder-archive" class="w-3.5 h-3.5"></i> Mode Ekspor Proyek Android Gradle (.zip)`;
+      }
+      lucide.createIcons();
+    }
+
+    function handleIconUpload(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('Pilih file gambar yang valid (PNG, JPG, WEBP).', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        state.iconFile = file;
+        state.iconDataUrl = e.target.result;
+        $('icon-preview-box').innerHTML = `<img src="${state.iconDataUrl}" alt="Ikon APK" class="w-full h-full object-cover" />`;
+        $('icon-file-label').textContent = file.name;
+        $('icon-file-sub').textContent = `Ukuran: ${formatBytes(file.size)} • Siap dikonversi ke ic_launcher.png`;
+        $('btn-clear-icon').classList.remove('hidden');
+        showToast('Foto ikon APK berhasil dimuat.', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleHtmlUpload(file) {
+      if (!file) return;
+      const isHtml = /\.html?$/i.test(file.name) || file.type === 'text/html';
+      if (!isHtml) {
+        showToast('Harap pilih file berformat .html atau .htm.', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        state.htmlFile = file;
+        state.htmlFileName = file.name;
+        state.htmlContent = String(e.target.result || '');
+        const lines = state.htmlContent.split('\n').length;
+        $('html-file-label').textContent = file.name;
+        $('html-file-sub').textContent = `${formatBytes(file.size)} • ${lines} baris kode HTML siap diekstrak`;
+        $('html-icon-box').innerHTML = `<i data-lucide="file-check-2" class="w-7 h-7 text-emerald-400"></i>`;
+        lucide.createIcons();
+        showToast(`File ${file.name} berhasil diunggah.`, 'success');
+      };
+      reader.readAsText(file);
+    }
+
+    function loadSampleHtml() {
+      const appTitle = $('input-app-name').value.trim() || 'Aplikasi Web Saya';
+      const sample = `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeXml(appTitle)}</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 24px; background: #0f172a; color: #f8fafc; text-align: center; }
+    .card { max-width: 420px; margin: 40px auto; padding: 24px; border-radius: 16px; background: #1e293b; }
+    button { padding: 12px 20px; border: 0; border-radius: 10px; background: #10b981; color: #022c22; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>${escapeXml(appTitle)}</h1>
+    <p>Aplikasi HTML ini berhasil dibungkus menjadi APK.</p>
+    <button onclick="document.getElementById('msg').textContent='Halo dari WebView APK!'">Tes Tombol</button>
+    <p id="msg"></p>
+  </div>
+</body>
+</html>`;
+      state.htmlFile = null;
+      state.htmlFileName = 'index.html';
+      state.htmlContent = sample;
+      $('html-file-label').textContent = 'index.html (Contoh Siap Pakai)';
+      $('html-file-sub').textContent = `${formatBytes(new Blob([sample]).size)} • Contoh HTML siap diekstrak`;
+      $('html-icon-box').innerHTML = `<i data-lucide="file-check-2" class="w-7 h-7 text-emerald-400"></i>`;
+      lucide.createIcons();
+      showToast('Contoh file HTML dimuat.', 'success');
+    }
+
+    function appendLog(text, colorClass = 'text-slate-300') {
+      const logEl = $('terminal-log');
+      const line = document.createElement('div');
+      const time = new Date().toLocaleTimeString('id-ID', { hour12: false });
+      line.className = colorClass;
+      line.innerHTML = `<span class="text-slate-600">[${time}]</span> ${text}`;
+      logEl.appendChild(line);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function setStepState(stepNum, status) {
+      const card = $(`step-${stepNum}`);
+      const badge = card.querySelector('.step-badge');
+      card.classList.remove('border-slate-800', 'border-amber-500/60', 'border-emerald-500/60', 'bg-amber-950/20', 'bg-emerald-950/20');
+      if (status === 'active') {
+        card.classList.add('border-amber-500/60', 'bg-amber-950/20');
+        badge.textContent = 'Proses...';
+        badge.className = 'step-badge text-amber-400 font-semibold';
+      } else if (status === 'done') {
+        card.classList.add('border-emerald-500/60', 'bg-emerald-950/20');
+        badge.textContent = 'Selesai';
+        badge.className = 'step-badge text-emerald-400 font-semibold';
+      } else {
+        card.classList.add('border-slate-800');
+        badge.textContent = 'Menunggu';
+        badge.className = 'step-badge text-slate-500';
+      }
+    }
+
+    function setProgress(pct) {
+      $('build-progress-bar').style.width = `${pct}%`;
+      $('terminal-percent').textContent = `${pct}%`;
+    }
+
+    const delay = (ms) => new Promise((res) => setTimeout(res, ms));
+
+    async function startBuildProcess() {
+      if (state.isBuilding) return;
+
+      const appName = $('input-app-name').value.trim();
+      if (!appName) {
+        showToast('Masukan Nama APK terlebih dahulu.', 'error');
+        $('input-app-name').focus();
+        return;
+      }
+      if (!state.htmlContent) {
+        showToast('Upload file HTML terlebih dahulu (atau klik Gunakan Contoh HTML).', 'error');
+        return;
+      }
+
+      if (state.config.buildMode === 'cloud' && (!state.config.ghRepo || !state.config.ghToken)) {
+        showToast('Isi Repositori & Token GitHub di KONFIGURASI untuk build APK siap pasang.', 'info');
+        $('modal-config').classList.remove('hidden');
+        return;
+      }
+
+      state.isBuilding = true;
+      state.appName = appName;
+      const isCloud = state.config.buildMode === 'cloud';
+      const safeFileName = isCloud
+        ? `${sanitizeFileName(appName)}.apk`
+        : `${sanitizeFileName(appName)}-android-project.zip`;
+
+      $('view-dashboard').classList.add('hidden');
+      $('view-build').classList.remove('hidden');
+      $('build-result-card').classList.add('hidden');
+      $('nav-badge').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse-dot"></span> Building`;
+
+      $('terminal-log').innerHTML = '';
+      $('build-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse-dot';
+      $('build-title').textContent = `Mengekstrak HTML menjadi ${safeFileName}...`;
+      $('build-subtitle').textContent = `Target aplikasi: ${appName} (${state.config.packageName})`;
+      [1, 2, 3, 4].forEach((n) => setStepState(n, 'idle'));
+      setProgress(5);
+
+      try {
+        // STEP 1: Ekstrak HTML
+        setStepState(1, 'active');
+        appendLog(`Memulai build untuk <strong class="text-white">${escapeXml(appName)}</strong>...`, 'text-emerald-300');
+        appendLog(`Membaca sumber HTML: <span class="text-cyan-300">${escapeXml(state.htmlFileName || 'index.html')}</span> (${formatBytes(new TextEncoder().encode(state.htmlContent).length)})`);
+        await delay(350);
+        setStepState(1, 'done');
+        setProgress(20);
+
+        // STEP 2: Modifikasi Manifest & Proyek Android
+        setStepState(2, 'active');
+        appendLog(`Memodifikasi <span class="text-amber-300">AndroidManifest.xml</span>, <span class="text-amber-300">strings.xml</span>, &amp; <span class="text-amber-300">MainActivity.java</span>...`);
+        const { files, manifestXml } = await buildAndroidProjectFiles(appName);
+        appendLog(`Set android:label="<span class="text-white">${escapeXml(appName)}</span>" &amp; package="<span class="text-cyan-300">${escapeXml(state.config.packageName)}</span>"`);
+        setStepState(2, 'done');
+        setProgress(40);
+
+        // STEP 3: HTML & Ikon ke Proyek APK
+        setStepState(3, 'active');
+        appendLog(`Menyuntikkan HTML WebView &amp; ikon <span class="text-cyan-300">ic_launcher.png</span> (${files.length} berkas proyek)...`);
+        await delay(350);
+        setStepState(3, 'done');
+        setProgress(60);
+
+        // STEP 4: Bungkus & Kompilasi
+        setStepState(4, 'active');
+        let finalBlob = null;
+
+        if (isCloud) {
+          appendLog(`Mengirim proyek ke GitHub (<span class="text-cyan-300">${escapeXml(state.config.ghRepo)}</span>)...`, 'text-emerald-300');
+          const commitSha = await pushProjectToGitHub(state.config.ghRepo, state.config.ghBranch || 'main', state.config.ghToken, files);
+          appendLog(`Push berhasil (${commitSha.slice(0, 7)}). Menjalankan GitHub Actions Android SDK...`);
+          setProgress(75);
+          finalBlob = await waitForWorkflowAndDownloadApk(state.config.ghRepo, commitSha, state.config.ghToken);
+          appendLog(`APK asli bertanda tangan berhasil dibuat (${formatBytes(finalBlob.size)})!`, 'text-emerald-400');
+        } else {
+          appendLog(`Mengemas proyek Android Gradle ke <span class="text-emerald-300">${escapeXml(safeFileName)}</span>...`);
+          await delay(350);
+          finalBlob = buildZipArchive(files, 'application/zip');
+          appendLog(`Proyek Android siap dikompilasi dengan Android Studio / Gradle (${formatBytes(finalBlob.size)}).`, 'text-emerald-400');
+        }
+
+        state.buildResult = {
+          blob: finalBlob,
+          fileName: safeFileName,
+          manifestXml,
+          sizeBytes: finalBlob.size,
+          isRealApk: isCloud
+        };
+
+        setStepState(4, 'done');
+        setProgress(100);
+        $('build-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        $('build-title').textContent = `Build Selesai — ${safeFileName}`;
+        $('nav-badge').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Selesai`;
+
+        if (state.iconDataUrl) {
+          $('result-device-screen').innerHTML = `<img src="${state.iconDataUrl}" alt="${escapeXml(appName)}" class="w-full h-full object-cover" />`;
+        } else {
+          $('result-device-screen').innerHTML = `<i data-lucide="smartphone" class="w-5 h-5 text-emerald-400"></i>`;
+          lucide.createIcons();
+        }
+        $('result-app-name').textContent = appName;
+        $('result-status-badge').textContent = isCloud ? 'SIAP PASANG' : 'PROYEK ZIP';
+        $('result-file-meta').textContent = `${safeFileName} • ${formatBytes(finalBlob.size)}`;
+        $('result-pkg-meta').textContent = `${state.config.packageName} • v${state.config.versionName}`;
+        $('build-result-card').classList.remove('hidden');
+
+      } catch (err) {
+        appendLog(`ERROR: ${escapeXml(err.message || 'Gagal memproses APK')}`, 'text-rose-400');
+        $('build-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+        $('build-title').textContent = 'Build Gagal';
+        $('nav-badge').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Gagal`;
+        showToast(err.message || 'Terjadi kesalahan saat proses build.', 'error');
+      } finally {
+        state.isBuilding = false;
+      }
+    }
+
+    function downloadApk() {
+      if (!state.buildResult.blob) {
+        showToast('Belum ada file yang siap diunduh.', 'error');
+        return;
+      }
+      const url = URL.createObjectURL(state.buildResult.blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = state.buildResult.fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(`Mengunduh ${state.buildResult.fileName}...`, 'success');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      loadSavedCloudConfig();
+      syncSummary();
+
+      $('btn-choose-icon').addEventListener('click', (e) => {
+        e.stopPropagation();
+        $('input-icon').click();
+      });
+      $('drop-icon').addEventListener('click', () => $('input-icon').click());
+      $('input-icon').addEventListener('change', (e) => {
+        if (e.target.files[0]) handleIconUpload(e.target.files[0]);
+      });
+      $('btn-clear-icon').addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.iconFile = null;
+        state.iconDataUrl = null;
+        $('input-icon').value = '';
+        $('icon-preview-box').innerHTML = `<i data-lucide="image-plus" class="w-8 h-8 text-slate-500"></i>`;
+        $('icon-file-label').textContent = 'Klik atau seret foto ke sini untuk ikon APK';
+        $('icon-file-sub').textContent = 'Foto akan dikonversi otomatis menjadi ic_launcher.png di dalam APK.';
+        $('btn-clear-icon').classList.add('hidden');
+        lucide.createIcons();
+      });
+
+      ['dragenter', 'dragover'].forEach((ev) => {
+        $('drop-icon').addEventListener(ev, (e) => {
+          e.preventDefault();
+          $('drop-icon').classList.add('dropzone-active');
+        });
+      });
+      ['dragleave', 'drop'].forEach((ev) => {
+        $('drop-icon').addEventListener(ev, (e) => {
+          e.preventDefault();
+          $('drop-icon').classList.remove('dropzone-active');
+        });
+      });
+      $('drop-icon').addEventListener('drop', (e) => {
+        if (e.dataTransfer.files[0]) handleIconUpload(e.dataTransfer.files[0]);
+      });
+
+      $('input-app-name').addEventListener('input', syncSummary);
+
+      $('btn-choose-html').addEventListener('click', (e) => {
+        e.stopPropagation();
+        $('input-html').click();
+      });
+      $('drop-html').addEventListener('click', () => $('input-html').click());
+      $('input-html').addEventListener('change', (e) => {
+        if (e.target.files[0]) handleHtmlUpload(e.target.files[0]);
+      });
+      $('btn-load-sample').addEventListener('click', loadSampleHtml);
+
+      ['dragenter', 'dragover'].forEach((ev) => {
+        $('drop-html').addEventListener(ev, (e) => {
+          e.preventDefault();
+          $('drop-html').classList.add('dropzone-active');
+        });
+      });
+      ['dragleave', 'drop'].forEach((ev) => {
+        $('drop-html').addEventListener(ev, (e) => {
+          e.preventDefault();
+          $('drop-html').classList.remove('dropzone-active');
+        });
+      });
+      $('drop-html').addEventListener('drop', (e) => {
+        if (e.dataTransfer.files[0]) handleHtmlUpload(e.dataTransfer.files[0]);
+      });
+
+      $('btn-build').addEventListener('click', startBuildProcess);
+      $('btn-config').addEventListener('click', () => {
+        $('modal-config').classList.remove('hidden');
+      });
+      $('btn-close-config').addEventListener('click', () => {
+        $('modal-config').classList.add('hidden');
+      });
+
+      $('cfg-build-mode').addEventListener('change', (e) => {
+        $('cloud-config-fields').classList.toggle('hidden', e.target.value !== 'cloud');
+      });
+
+      $('cfg-package').addEventListener('input', () => {
+        state.config.packageEditedManually = true;
+      });
+      $('cfg-theme-color').addEventListener('input', (e) => {
+        $('cfg-theme-hex').textContent = e.target.value;
+      });
+      $('btn-save-config').addEventListener('click', () => {
+        const pkg = $('cfg-package').value.trim();
+        if (!/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z0-9_]+)+$/.test(pkg)) {
+          showToast('Format Package Name tidak valid (contoh: com.domain.app).', 'error');
+          return;
+        }
+        state.config.buildMode = $('cfg-build-mode').value;
+        state.config.ghRepo = $('cfg-gh-repo').value.trim();
+        state.config.ghToken = $('cfg-gh-token').value.trim();
+        state.config.ghBranch = $('cfg-gh-branch').value.trim() || 'main';
+        state.config.packageName = pkg;
+        state.config.versionName = $('cfg-version-name').value.trim() || '1.0.0';
+        state.config.versionCode = $('cfg-version-code').value.trim() || '1';
+        state.config.minSdk = $('cfg-min-sdk').value;
+        state.config.targetSdk = $('cfg-target-sdk').value;
+        state.config.orientation = $('cfg-orientation').value;
+        state.config.themeColor = $('cfg-theme-color').value;
+        state.config.permInternet = $('cfg-perm-internet').checked;
+        state.config.permStorage = $('cfg-perm-storage').checked;
+        state.config.permCamera = $('cfg-perm-camera').checked;
+        state.config.fullscreen = $('cfg-fullscreen').checked;
+        saveCloudConfig();
+        syncSummary();
+        $('modal-config').classList.add('hidden');
+        showToast('Konfigurasi APK disimpan.', 'success');
+      });
+
+      $('btn-back-dashboard').addEventListener('click', () => {
+        if (state.isBuilding) {
+          showToast('Tunggu proses build selesai terlebih dahulu.', 'info');
+          return;
+        }
+        $('view-build').classList.add('hidden');
+        $('view-dashboard').classList.remove('hidden');
+        $('nav-badge').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Dasbor`;
+      });
+
+      $('btn-download-apk').addEventListener('click', downloadApk);
+
+      $('btn-inspect-manifest').addEventListener('click', () => {
+        $('manifest-preview-code').textContent = state.buildResult.manifestXml || '';
+        $('modal-manifest').classList.remove('hidden');
+      });
+      $('btn-close-manifest').addEventListener('click', () => {
+        $('modal-manifest').classList.add('hidden');
+      });
+    });
+  </script>
+</body>
+</html>
