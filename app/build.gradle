@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.htmltoapk.dika'
+    namespace 'com.htmltoapk.dikabotak'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.htmltoapk.dika"
+        applicationId "com.htmltoapk.dikabotak"
         minSdk 24
         targetSdk 34
         versionCode 1

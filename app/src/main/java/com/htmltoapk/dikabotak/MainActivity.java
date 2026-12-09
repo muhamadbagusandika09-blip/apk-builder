@@ -1,4 +1,4 @@
-package com.htmltoapk.dika;
+package com.htmltoapk.dikabotak;
 
 import android.app.Activity;
 import android.graphics.Color;
