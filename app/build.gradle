@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.htmltoapk.downloaderfree'
+    namespace 'com.htmltoapk.keyhtmltoapk'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.htmltoapk.downloaderfree"
+        applicationId "com.htmltoapk.keyhtmltoapk"
         minSdk 24
         targetSdk 34
         versionCode 1
