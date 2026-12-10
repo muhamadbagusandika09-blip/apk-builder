@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.htmltoapk.chatgpt'
+    namespace 'com.htmltoapk.shizumihtmltoapk'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.htmltoapk.chatgpt"
+        applicationId "com.htmltoapk.shizumihtmltoapk"
         minSdk 24
         targetSdk 34
         versionCode 1
