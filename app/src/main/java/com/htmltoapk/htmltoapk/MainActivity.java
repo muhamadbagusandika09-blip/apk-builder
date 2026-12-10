@@ -1,4 +1,4 @@
-package com.htmltoapk.htmltoapkfree;
+package com.htmltoapk.htmltoapk;
 
 import android.app.Activity;
 import android.content.ContentValues;
@@ -46,7 +46,18 @@ public class MainActivity extends Activity {
         settings.setLoadWithOverviewMode(true);
 
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidDownloader");
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                if (url != null && (url.startsWith("dana://") || url.startsWith("whatsapp://") || url.startsWith("https://wa.me/") || url.startsWith("https://link.dana.id/"))) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                        return true;
+                    } catch (Exception ignored) {}
+                }
+                return false;
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
