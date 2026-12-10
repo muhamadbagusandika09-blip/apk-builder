@@ -1,4 +1,4 @@
-package com.htmltoapk.htmltoapk;
+package com.htmltoapk.chatgpt;
 
 import android.app.Activity;
 import android.content.ContentValues;
