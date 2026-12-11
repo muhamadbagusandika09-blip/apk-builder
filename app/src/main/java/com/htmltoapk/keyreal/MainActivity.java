@@ -1,4 +1,4 @@
-package com.htmltoapk.keyhtmltoapk;
+package com.htmltoapk.keyreal;
 
 import android.app.Activity;
 import android.content.ContentValues;
@@ -34,7 +34,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             Window window = getWindow();
-            window.setStatusBarColor(Color.parseColor("#10b981"));
+            window.setStatusBarColor(Color.parseColor("#ffffff"));
         }
 
         webView = new WebView(this);
