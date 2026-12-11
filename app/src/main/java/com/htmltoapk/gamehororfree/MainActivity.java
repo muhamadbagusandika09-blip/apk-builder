@@ -1,4 +1,4 @@
-package com.htmltoapk.keyreal;
+package com.htmltoapk.gamehororfree;
 
 import android.app.Activity;
 import android.content.ContentValues;
