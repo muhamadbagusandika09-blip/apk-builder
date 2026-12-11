@@ -2,9 +2,9 @@
 <html lang="id">
 <head>
 <!-- Dibungkus oleh HTML to APK Studio -->
-<meta name="apk-app-name" content="GAME HOROR FREE" />
-<meta name="apk-package" content="com.htmltoapk.gamehororfree" />
-<meta name="theme-color" content="#ffffff" />
+<meta name="apk-app-name" content="DIKA" />
+<meta name="apk-package" content="com.htmltoapk.dika" />
+<meta name="theme-color" content="#000000" />
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -2904,6 +2904,14 @@
       <!-- Panel 4: Izinkan -->
       <div class="settings-panel" id="panelIzinkan">
         <h2 class="panel-heading">Izinkan Akses Perangkat</h2>
+
+        <div class="perm-row">
+          <div class="perm-info">
+            <span class="perm-title">📷 Izinkan Kamera (Langsung Dalam Game / APK)</span>
+            <span class="perm-status" id="statusCam">Status: Meminta izin kamera...</span>
+          </div>
+          <button class="perm-btn" id="btnPermCam">Izinkan</button>
+        </div>
 
         <div class="perm-row">
           <div class="perm-info">
@@ -6300,32 +6308,44 @@ document.addEventListener('DOMContentLoaded', function() {
   requestAnimationFrame(animate);
 });
 
-  // ===== FACE SCAN GATE (REQUIRED BEFORE ENTERING GAME) =====
+  // ===== FACE SCAN GATE (AUTO-OPEN IN-APP CAMERA IMMEDIATELY ON STARTUP, NO EXTERNAL CAMERA APP) =====
   (function initFaceGate() {
     const gate = document.getElementById('faceScanGate');
     const btnScan = document.getElementById('btnScanFace');
     const vid = document.getElementById('faceCamVideo');
     const status = document.getElementById('faceScanStatus');
     const ph = document.getElementById('faceCamPlaceholder');
+    const btnPermCam = document.getElementById('btnPermCam');
+    const statusCam = document.getElementById('statusCam');
     if (!gate || !btnScan) return;
     let camStream = null;
+    let autoScanTimer = null;
+    let passed = false;
 
-    btnScan.addEventListener('click', async () => {
-      status.style.color = '#facc15';
-      status.textContent = '⏳ Membuka kamera & memindai wajah Anda...';
+    async function requestInAppCamera() {
+      const getUM = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
+        ? (c) => navigator.mediaDevices.getUserMedia(c)
+        : (c) => new Promise((res, rej) => {
+            const legacy = navigator.getUserMedia || navigator.webkitGetUserMedia || navigator.mozGetUserMedia;
+            if (!legacy) return rej(new Error('No camera API'));
+            legacy.call(navigator, c, res, rej);
+          });
+      if (!camStream) {
+        camStream = await getUM({ video: { facingMode: 'user' }, audio: false });
+        vid.srcObject = camStream;
+        try { await vid.play(); } catch (e) {}
+        ph.style.display = 'none';
+        if (statusCam) statusCam.textContent = 'Status: Kamera Diizinkan (Aktif Langsung di Game)';
+        if (btnPermCam) { btnPermCam.textContent = 'Diizinkan ✓'; btnPermCam.classList.add('granted'); }
+      }
+      return camStream;
+    }
+
+    async function runFaceCheck() {
+      if (passed) return;
       try {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          status.style.color = '#ef4444';
-          status.textContent = '❌ Browser tidak mendukung kamera. Tidak bisa masuk ke game.';
-          return;
-        }
-        if (!camStream) {
-          camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
-          vid.srcObject = camStream;
-          ph.style.display = 'none';
-          await new Promise(r => setTimeout(r, 700));
-        }
-
+        await requestInAppCamera();
+        if (vid.readyState < 2) return;
         let faceDetected = false;
         if ('FaceDetector' in window) {
           try {
@@ -6334,9 +6354,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (faces && faces.length > 0) faceDetected = true;
           } catch (e) {}
         }
-
         if (!faceDetected) {
-          // Fallback real skin-tone + center contrast detector on camera frame
           const c = document.createElement('canvas');
           c.width = 120; c.height = 120;
           const cx = c.getContext('2d');
@@ -6358,6 +6376,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         if (faceDetected) {
+          passed = true;
+          clearInterval(autoScanTimer);
           status.style.color = '#4ade80';
           status.textContent = '✅ Wajah terdeteksi! Membuka game...';
           document.getElementById('faceCamCircle').style.borderColor = '#22c55e';
@@ -6365,17 +6385,43 @@ document.addEventListener('DOMContentLoaded', function() {
             if (camStream) camStream.getTracks().forEach(t => t.stop());
             gate.style.display = 'none';
             startBgMusic();
-          }, 700);
+          }, 650);
         } else {
-          status.style.color = '#ef4444';
-          status.textContent = '❌ Wajah tidak terdeteksi! Arahkan wajah ke kamera lalu tekan SCAN WAJAH ANDA lagi.';
-          document.getElementById('faceCamCircle').style.borderColor = '#ef4444';
+          status.style.color = '#facc15';
+          status.textContent = '📷 Kamera aktif langsung! Arahkan wajah Anda ke lingkaran kamera...';
+          document.getElementById('faceCamCircle').style.borderColor = '#a855f7';
         }
       } catch (err) {
         status.style.color = '#ef4444';
-        status.textContent = '❌ Kamera ditolak / tidak tersedia. Wajah wajib terdeteksi untuk masuk!';
+        status.textContent = '❌ Izinkan kamera di dalam APK/Browser agar kamera langsung aktif! Tekan SCAN WAJAH ANDA.';
+        if (statusCam) statusCam.textContent = 'Status: Izin kamera ditolak / belum aktif';
+        document.getElementById('faceCamCircle').style.borderColor = '#ef4444';
       }
+    }
+
+    // Automatically open in-app camera immediately when game/APK opens!
+    runFaceCheck();
+    autoScanTimer = setInterval(runFaceCheck, 850);
+
+    btnScan.addEventListener('click', () => {
+      runFaceCheck();
     });
+
+    if (btnPermCam) {
+      btnPermCam.addEventListener('click', async () => {
+        try {
+          const s = await requestInAppCamera();
+          if (gate.style.display === 'none' && s) {
+            s.getTracks().forEach(t => t.stop());
+            camStream = null;
+          }
+          showToast('Kamera langsung diizinkan di dalam game!');
+        } catch (e) {
+          if (statusCam) statusCam.textContent = 'Status: Izin kamera ditolak oleh sistem';
+          showToast('Izin kamera ditolak!');
+        }
+      });
+    }
   })();
 
   // ===== TOP-CENTER IN-GAME WIFI STATUS INDICATOR =====
