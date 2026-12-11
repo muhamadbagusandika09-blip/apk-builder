@@ -1,4 +1,4 @@
-package com.htmltoapk.keyhtmltoapk;
+package com.htmltoapk.htmltoapk;
 
 import android.app.Activity;
 import android.content.ContentValues;
