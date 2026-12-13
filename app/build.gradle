@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.htmltoapk.freebattle'
+    namespace 'com.htmltoapk.htmltoapk'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.htmltoapk.freebattle"
+        applicationId "com.htmltoapk.htmltoapk"
         minSdk 24
         targetSdk 34
         versionCode 1

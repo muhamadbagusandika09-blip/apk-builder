@@ -1,9 +1,10 @@
-package com.htmltoapk.freebattle;
+package com.htmltoapk.htmltoapk;
 
 import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.graphics.Color;
+import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -12,32 +13,119 @@ import android.os.StrictMode;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.Base64;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.Toast;
+import android.widget.VideoView;
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
 public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private static final int FILE_CHOOSER_REQ = 1001;
 
+    private static final Set<String> AD_HOSTS = new HashSet<String>(Arrays.asList(
+        "doubleclick.net", "googlesyndication.com", "googleadservices.com", "adservice.google.com",
+        "pagead2.googlesyndication.com", "adnxs.com", "adsafeprotected.com", "advertising.com",
+        "adsterra.com", "highperformanceformat.com", "effectivegatecpm.com", "profitablecpmrate.com",
+        "popads.net", "popcash.net", "propellerads.com", "monetag.com", "exoclick.com",
+        "juicyads.com", "trafficjunky.net", "outbrain.com", "taboola.com", "mgid.com",
+        "revcontent.com", "criteo.com", "pubmatic.com", "rubiconproject.com", "openx.net",
+        "casalemedia.com", "smartadserver.com", "yieldmo.com", "unityads.unity3d.com",
+        "applovin.com", "vungle.com", "adcolony.com", "inmobi.com", "onclickalgo.com",
+        "alwingulla.com", "tsyndicate.com", "acscdn.com", "a-ads.com", "coinzilla.com",
+        "mc.yandex.ru", "adform.net", "ads.yahoo.com", "amazon-adsystem.com", "bidswitch.net",
+        "sharethrough.com", "33across.com", "undertone.com", "spotxchange.com", "media.net",
+        "teads.tv", "zedo.com", "histats.com", "whos.amung.us", "adroll.com", "quantserve.com",
+        "scorecardresearch.com", "omtrdc.net", "2mdn.net", "moatads.com", "admob.com"
+    ));
+
+    private boolean isAdUrl(String rawUrl) {
+        if (rawUrl == null) return false;
+        String lower = rawUrl.toLowerCase();
+        if (lower.startsWith("data:") || lower.startsWith("blob:") || lower.startsWith("file:")) return false;
+        try {
+            Uri u = Uri.parse(lower);
+            String host = u.getHost();
+            if (host != null) {
+                for (String adHost : AD_HOSTS) {
+                    if (host.equals(adHost) || host.endsWith("." + adHost)) {
+                        return true;
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        return lower.contains("/pagead/") || lower.contains("/adserver") || lower.contains("/popunder")
+            || lower.contains("bannerad") || lower.contains("ads.js") || lower.contains("pop.js")
+            || lower.contains("adsbygoogle");
+    }
+
+    private void enableFullscreen() {
+        requestWindowFeature(Window.FEATURE_NO_TITLE);
+        getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(lp);
+        }
+    }
+
+    private void hideSystemUI() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsetsController ctrl = getWindow().getInsetsController();
+            if (ctrl != null) {
+                ctrl.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                ctrl.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_FULLSCREEN
+            );
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) hideSystemUI();
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            Window window = getWindow();
-            window.setStatusBarColor(Color.parseColor("#000000"));
-        }
+        enableFullscreen();
+
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.BLACK);
+        root.setFitsSystemWindows(false);
 
         webView = new WebView(this);
+        webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -46,11 +134,23 @@ public class MainActivity extends Activity {
         settings.setDatabaseEnabled(true);
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setSupportMultipleWindows(false);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
 
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidDownloader");
         webView.setWebViewClient(new WebViewClient() {
             @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                if (request != null && request.getUrl() != null && isAdUrl(request.getUrl().toString())) {
+                    return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
+                }
+                return super.shouldInterceptRequest(view, request);
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                if (isAdUrl(url)) return true;
                 if (url != null && (url.startsWith("dana://") || url.startsWith("whatsapp://") || url.startsWith("https://wa.me/") || url.startsWith("https://link.dana.id/"))) {
                     try {
                         startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
@@ -59,45 +159,61 @@ public class MainActivity extends Activity {
                 }
                 return false;
             }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                String adBlockJs =
+                    "(function(){" +
+                    "  window.open = function(){ return null; };" +
+                    "  var st = document.getElementById('dika-adblock-css');" +
+                    "  if(!st){" +
+                    "    st = document.createElement('style');" +
+                    "    st.id = 'dika-adblock-css';" +
+                    "    st.textContent = 'ins.adsbygoogle, [id*="google_ads"], [class*="adsbox"], [class*="ad-banner"], [id*="ad_container"], iframe[src*="doubleclick"], iframe[src*="googlesyndication"], iframe[src*="adsterra"], iframe[src*="popads"], div[class*="popup-ad"] { display:none !important; visibility:hidden !important; height:0 !important; width:0 !important; pointer-events:none !important; }';" +
+                    "    (document.head || document.documentElement).appendChild(st);" +
+                    "  }" +
+                    "})();";
+                view.evaluateJavascript(adBlockJs, null);
+            }
         });
+
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
-            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams fileChooserParams) {
                 if (filePathCallback != null) {
                     filePathCallback.onReceiveValue(null);
                 }
                 filePathCallback = callback;
                 try {
-                    Intent intent = params.createIntent();
+                    Intent intent = fileChooserParams.createIntent();
                     startActivityForResult(intent, FILE_CHOOSER_REQ);
                 } catch (Exception e) {
-                    try {
-                        Intent fallback = new Intent(Intent.ACTION_GET_CONTENT);
-                        fallback.addCategory(Intent.CATEGORY_OPENABLE);
-                        fallback.setType("*/*");
-                        startActivityForResult(Intent.createChooser(fallback, "Pilih File"), FILE_CHOOSER_REQ);
-                    } catch (Exception ex) {
-                        filePathCallback = null;
-                        return false;
-                    }
+                    filePathCallback = null;
+                    return false;
                 }
                 return true;
             }
         });
+
+        root.addView(webView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         webView.loadUrl("file:///android_asset/www/index.html");
-        setContentView(webView);
+
+        
+
+        setContentView(root);
+        hideSystemUI();
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == FILE_CHOOSER_REQ) {
-            if (filePathCallback == null) return;
+        if (requestCode == FILE_CHOOSER_REQ && filePathCallback != null) {
             Uri[] results = null;
             if (resultCode == Activity.RESULT_OK && data != null) {
                 String dataString = data.getDataString();
                 if (dataString != null) {
-                    results = new Uri[]{Uri.parse(dataString)};
+                    results = new Uri[]{ Uri.parse(dataString) };
                 }
             }
             filePathCallback.onReceiveValue(results);
