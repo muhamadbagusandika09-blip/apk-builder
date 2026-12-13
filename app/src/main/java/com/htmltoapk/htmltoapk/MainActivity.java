@@ -170,7 +170,7 @@ public class MainActivity extends Activity {
                     "  if(!st){" +
                     "    st = document.createElement('style');" +
                     "    st.id = 'dika-adblock-css';" +
-                    "    st.textContent = 'ins.adsbygoogle, [id*="google_ads"], [class*="adsbox"], [class*="ad-banner"], [id*="ad_container"], iframe[src*="doubleclick"], iframe[src*="googlesyndication"], iframe[src*="adsterra"], iframe[src*="popads"], div[class*="popup-ad"] { display:none !important; visibility:hidden !important; height:0 !important; width:0 !important; pointer-events:none !important; }';" +
+                    "    st.textContent = 'ins.adsbygoogle, [id*=google_ads], [class*=adsbox], [class*=ad-banner], [id*=ad_container], iframe[src*=doubleclick], iframe[src*=googlesyndication], iframe[src*=adsterra], iframe[src*=popads], div[class*=popup-ad] { display:none !important; visibility:hidden !important; height:0 !important; width:0 !important; pointer-events:none !important; }';" +
                     "    (document.head || document.documentElement).appendChild(st);" +
                     "  }" +
                     "})();";
