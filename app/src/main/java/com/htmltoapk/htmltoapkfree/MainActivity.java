@@ -1,4 +1,4 @@
-package com.htmltoapk.dika;
+package com.htmltoapk.htmltoapkfree;
 
 import android.app.Activity;
 import android.content.ContentValues;
@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.Message;
 import android.os.StrictMode;
 import android.provider.MediaStore;
 import android.provider.Settings;
@@ -43,6 +44,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private static final int FILE_CHOOSER_REQ = 1001;
+    private static final String ALLOWED_HOST = "v2.fiveplay.lol";
 
     private static final Set<String> AD_HOSTS = new HashSet<String>(Arrays.asList(
         "doubleclick.net", "googlesyndication.com", "googleadservices.com", "adservice.google.com",
@@ -57,7 +59,12 @@ public class MainActivity extends Activity {
         "mc.yandex.ru", "adform.net", "ads.yahoo.com", "amazon-adsystem.com", "bidswitch.net",
         "sharethrough.com", "33across.com", "undertone.com", "spotxchange.com", "media.net",
         "teads.tv", "zedo.com", "histats.com", "whos.amung.us", "adroll.com", "quantserve.com",
-        "scorecardresearch.com", "omtrdc.net", "2mdn.net", "moatads.com", "admob.com"
+        "scorecardresearch.com", "omtrdc.net", "2mdn.net", "moatads.com", "admob.com",
+        "adskeeper.com", "admaven.com", "ad-maven.com", "hilltopads.net", "onclkds.com",
+        "clkmon.com", "realsrv.com", "galaksion.com", "evadav.com", "richpush.co",
+        "trafficstars.com", "exosrv.com", "bidvertiser.com", "clickadu.com", "adcash.com",
+        "shorte.st", "adf.ly", "ouo.io", "linkvertise.com", "shopee.co.id", "tokopedia.com",
+        "lazada.co.id", "tiktokv.com", "google-analytics.com", "googletagmanager.com", "clarity.ms"
     ));
 
     private boolean isAdUrl(String rawUrl) {
@@ -73,16 +80,24 @@ public class MainActivity extends Activity {
                         return true;
                     }
                 }
+                if (host.startsWith("ads.") || host.startsWith("ad.") || host.startsWith("pop.") || host.contains("adserver") || host.contains("popunder")) {
+                    return true;
+                }
             }
         } catch (Exception ignored) {}
         return lower.contains("/pagead/") || lower.contains("/adserver") || lower.contains("/popunder")
             || lower.contains("bannerad") || lower.contains("ads.js") || lower.contains("pop.js")
-            || lower.contains("adsbygoogle");
+            || lower.contains("adsbygoogle") || lower.contains("adunit") || lower.contains("prebid")
+            || lower.contains("vast.xml") || lower.contains("clicktrack");
     }
 
     private void enableFullscreen() {
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            getWindow().setDecorFitsSystemWindows(false);
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             WindowManager.LayoutParams lp = getWindow().getAttributes();
             lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
@@ -92,6 +107,7 @@ public class MainActivity extends Activity {
 
     private void hideSystemUI() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            getWindow().setDecorFitsSystemWindows(false);
             WindowInsetsController ctrl = getWindow().getInsetsController();
             if (ctrl != null) {
                 ctrl.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
@@ -157,6 +173,14 @@ public class MainActivity extends Activity {
                         return true;
                     } catch (Exception ignored) {}
                 }
+                if (ALLOWED_HOST != null && !ALLOWED_HOST.isEmpty() && url != null && url.startsWith("http")) {
+                    try {
+                        String host = Uri.parse(url).getHost();
+                        if (host != null && !host.toLowerCase().equals(ALLOWED_HOST) && !host.toLowerCase().endsWith("." + ALLOWED_HOST)) {
+                            return true; // Blokir redirect keluar ke situs iklan
+                        }
+                    } catch (Exception ignored) {}
+                }
                 return false;
             }
 
@@ -166,19 +190,29 @@ public class MainActivity extends Activity {
                 String adBlockJs =
                     "(function(){" +
                     "  window.open = function(){ return null; };" +
-                    "  var st = document.getElementById('dika-adblock-css');" +
-                    "  if(!st){" +
-                    "    st = document.createElement('style');" +
-                    "    st.id = 'dika-adblock-css';" +
-                    "    st.textContent = 'ins.adsbygoogle, [id*=google_ads], [class*=adsbox], [class*=ad-banner], [id*=ad_container], iframe[src*=doubleclick], iframe[src*=googlesyndication], iframe[src*=adsterra], iframe[src*=popads], div[class*=popup-ad] { display:none !important; visibility:hidden !important; height:0 !important; width:0 !important; pointer-events:none !important; }';" +
-                    "    (document.head || document.documentElement).appendChild(st);" +
-                    "  }" +
+                    "  var sweep = function(){" +
+                    "    if(!document.getElementById('dika-adblock-css')){" +
+                    "      var st = document.createElement('style');" +
+                    "      st.id = 'dika-adblock-css';" +
+                    "      st.textContent = 'ins.adsbygoogle, [id*=google_ads], [class*=adsbox], [class*=ad-banner], [id*=ad_container], [id*=ad-banner], [class*=sponsored], [class*=popup-ad], iframe[src*=doubleclick], iframe[src*=googlesyndication], iframe[src*=adsterra], iframe[src*=popads], iframe[src*=monetag], iframe[src*=exoclick] { display:none !important; visibility:hidden !important; height:0 !important; width:0 !important; pointer-events:none !important; }';" +
+                    "      (document.head || document.documentElement).appendChild(st);" +
+                    "    }" +
+                    "    document.querySelectorAll('a[target=_blank]').forEach(function(a){ a.removeAttribute('target'); });" +
+                    "    document.querySelectorAll('ins, [id*=google_ads], [class*=adsbox], [class*=ad-banner]').forEach(function(el){ el.remove(); });" +
+                    "  };" +
+                    "  sweep();" +
+                    "  if(!window.__dikaSweep){ window.__dikaSweep = setInterval(sweep, 900); }" +
                     "})();";
                 view.evaluateJavascript(adBlockJs, null);
             }
         });
 
         webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
+                return false;
+            }
+
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams fileChooserParams) {
                 if (filePathCallback != null) {
@@ -197,7 +231,7 @@ public class MainActivity extends Activity {
         });
 
         root.addView(webView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        webView.loadUrl("file:///android_asset/www/index.html");
+        webView.loadUrl("https://v2.fiveplay.lol/game.html?mode=sandbox&cfg=1");
 
         
 
