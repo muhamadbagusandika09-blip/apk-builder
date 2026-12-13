@@ -1,8 +1,9 @@
-package com.htmltoapk.htmltoapkfree;
+package com.htmltoapk.gta5;
 
 import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.media.MediaPlayer;
 import android.net.Uri;
@@ -22,6 +23,8 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.JsPromptResult;
+import android.webkit.JsResult;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -46,6 +49,7 @@ public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQ = 1001;
     private static final String ALLOWED_HOST = "v2.fiveplay.lol";
 
+    // Lapis 1: Daftar 100+ domain jaringan iklan, tracker & pop-under
     private static final Set<String> AD_HOSTS = new HashSet<String>(Arrays.asList(
         "doubleclick.net", "googlesyndication.com", "googleadservices.com", "adservice.google.com",
         "pagead2.googlesyndication.com", "adnxs.com", "adsafeprotected.com", "advertising.com",
@@ -64,9 +68,12 @@ public class MainActivity extends Activity {
         "clkmon.com", "realsrv.com", "galaksion.com", "evadav.com", "richpush.co",
         "trafficstars.com", "exosrv.com", "bidvertiser.com", "clickadu.com", "adcash.com",
         "shorte.st", "adf.ly", "ouo.io", "linkvertise.com", "shopee.co.id", "tokopedia.com",
-        "lazada.co.id", "tiktokv.com", "google-analytics.com", "googletagmanager.com", "clarity.ms"
+        "lazada.co.id", "tiktokv.com", "google-analytics.com", "googletagmanager.com", "clarity.ms",
+        "pushwoosh.com", "onesignal.com", "adsco.re", "betteradsystem.com", "cpmstar.com",
+        "superads.cn", "adgebra.co.in", "adpushup.com", "ezoic.net", "mediavine.com"
     ));
 
+    // Lapis 2: Filter host & pola URL skrip iklan
     private boolean isAdUrl(String rawUrl) {
         if (rawUrl == null) return false;
         String lower = rawUrl.toLowerCase();
@@ -80,7 +87,8 @@ public class MainActivity extends Activity {
                         return true;
                     }
                 }
-                if (host.startsWith("ads.") || host.startsWith("ad.") || host.startsWith("pop.") || host.contains("adserver") || host.contains("popunder")) {
+                if (host.startsWith("ads.") || host.startsWith("ad.") || host.startsWith("pop.")
+                    || host.contains("adserver") || host.contains("popunder") || host.contains("adservice")) {
                     return true;
                 }
             }
@@ -88,7 +96,73 @@ public class MainActivity extends Activity {
         return lower.contains("/pagead/") || lower.contains("/adserver") || lower.contains("/popunder")
             || lower.contains("bannerad") || lower.contains("ads.js") || lower.contains("pop.js")
             || lower.contains("adsbygoogle") || lower.contains("adunit") || lower.contains("prebid")
-            || lower.contains("vast.xml") || lower.contains("clicktrack");
+            || lower.contains("vast.xml") || lower.contains("clicktrack") || lower.contains("monetag")
+            || lower.contains("adsterra") || lower.contains("popads");
+    }
+
+    private String getAdBlockScript() {
+        return "(function(){" +
+            // Lapis 5 & 9: Kunci window.open & klik link eksternal palsu
+            "  window.open = function(){ return null; };" +
+            "  if(!window.__dikaAnchorPatched){" +
+            "    window.__dikaAnchorPatched = true;" +
+            "    var origClick = HTMLAnchorElement.prototype.click;" +
+            "    HTMLAnchorElement.prototype.click = function(){" +
+            "      try { if(this.target === '_blank' || (this.href && this.href.indexOf('http') === 0 && this.hostname !== location.hostname)) return; } catch(e){}" +
+            "      return origClick.apply(this, arguments);" +
+            "    };" +
+            "  }" +
+            // Lapis 8: CSS penghilang banner & iframe iklan
+            "  var injectCss = function(){" +
+            "    if(!document.getElementById('dika-adblock-css')){" +
+            "      var st = document.createElement('style');" +
+            "      st.id = 'dika-adblock-css';" +
+            "      st.textContent = 'ins.adsbygoogle, [id*=google_ads], [class*=adsbox], [class*=ad-banner], [id*=ad_container], [id*=ad-banner], [class*=sponsored], [class*=popup-ad], iframe[src*=doubleclick], iframe[src*=googlesyndication], iframe[src*=adsterra], iframe[src*=popads], iframe[src*=monetag], iframe[src*=exoclick], iframe[src*=ad] { display:none !important; visibility:hidden !important; height:0 !important; width:0 !important; pointer-events:none !important; }';" +
+            "      (document.head || document.documentElement).appendChild(st);" +
+            "    }" +
+            "  };" +
+            // Lapis 6 & 7: Penyapu modal palsu ('Download is ready', 'Tap to proceed', dll) & overlay clickjacking
+            "  var badPhrases = ['download is ready', 'tap to proceed', 'click to continue', 'your download is ready', 'disable adblock', 'adblock detected'];" +
+            "  var sweep = function(){" +
+            "    injectCss();" +
+            "    document.querySelectorAll('a[target=_blank]').forEach(function(a){ a.removeAttribute('target'); });" +
+            "    document.querySelectorAll('ins, [id*=google_ads], [class*=adsbox], [class*=ad-banner]').forEach(function(el){ el.remove(); });" +
+            "    var nodes = document.querySelectorAll('div, section, aside, dialog');" +
+            "    for(var i = 0; i < nodes.length; i++){" +
+            "      var el = nodes[i];" +
+            "      if(!el || !el.parentNode || el === document.body || el === document.documentElement) continue;" +
+            "      if(el.querySelector('canvas')) continue;" +
+            "      var txt = (el.innerText || '').toLowerCase();" +
+            "      var matched = false;" +
+            "      for(var p = 0; p < badPhrases.length; p++){" +
+            "        if(txt.indexOf(badPhrases[p]) !== -1){ matched = true; break; }" +
+            "      }" +
+            "      if(matched && txt.length < 280){" +
+            "        var target = el;" +
+            "        while(target.parentNode && target.parentNode !== document.body && !target.parentNode.querySelector('canvas')){" +
+            "          var cs = window.getComputedStyle(target.parentNode);" +
+            "          if(cs.position === 'fixed' || cs.position === 'absolute'){ target = target.parentNode; break; }" +
+            "          if((target.parentNode.innerText || '').length > 350) break;" +
+            "          target = target.parentNode;" +
+            "        }" +
+            "        target.remove();" +
+            "        continue;" +
+            "      }" +
+            "      var st = window.getComputedStyle(el);" +
+            "      var zi = parseInt(st.zIndex, 10) || 0;" +
+            "      if((st.position === 'fixed' || st.position === 'absolute') && zi >= 9999 && parseFloat(st.opacity) < 0.15 && !el.querySelector('button, input, canvas')){" +
+            "        el.remove();" +
+            "      }" +
+            "    }" +
+            "  };" +
+            "  sweep();" +
+            "  if(!window.__dikaSweep){" +
+            "    window.__dikaSweep = setInterval(sweep, 400);" +
+            "    try {" +
+            "      new MutationObserver(sweep).observe(document.documentElement, { childList: true, subtree: true });" +
+            "    } catch(e){}" +
+            "  }" +
+            "})();";
     }
 
     private void enableFullscreen() {
@@ -151,6 +225,7 @@ public class MainActivity extends Activity {
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
+        // Lapis 4 & 10: Matikan pop-up multi-window
         settings.setSupportMultipleWindows(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
 
@@ -164,6 +239,7 @@ public class MainActivity extends Activity {
                 return super.shouldInterceptRequest(view, request);
             }
 
+            // Lapis 3: Kunci redirect keluar ke domain iklan
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 if (isAdUrl(url)) return true;
@@ -177,7 +253,7 @@ public class MainActivity extends Activity {
                     try {
                         String host = Uri.parse(url).getHost();
                         if (host != null && !host.toLowerCase().equals(ALLOWED_HOST) && !host.toLowerCase().endsWith("." + ALLOWED_HOST)) {
-                            return true; // Blokir redirect keluar ke situs iklan
+                            return true;
                         }
                     } catch (Exception ignored) {}
                 }
@@ -185,25 +261,15 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onPageStarted(WebView view, String url, Bitmap favicon) {
+                super.onPageStarted(view, url, favicon);
+                view.evaluateJavascript(getAdBlockScript(), null);
+            }
+
+            @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                String adBlockJs =
-                    "(function(){" +
-                    "  window.open = function(){ return null; };" +
-                    "  var sweep = function(){" +
-                    "    if(!document.getElementById('dika-adblock-css')){" +
-                    "      var st = document.createElement('style');" +
-                    "      st.id = 'dika-adblock-css';" +
-                    "      st.textContent = 'ins.adsbygoogle, [id*=google_ads], [class*=adsbox], [class*=ad-banner], [id*=ad_container], [id*=ad-banner], [class*=sponsored], [class*=popup-ad], iframe[src*=doubleclick], iframe[src*=googlesyndication], iframe[src*=adsterra], iframe[src*=popads], iframe[src*=monetag], iframe[src*=exoclick] { display:none !important; visibility:hidden !important; height:0 !important; width:0 !important; pointer-events:none !important; }';" +
-                    "      (document.head || document.documentElement).appendChild(st);" +
-                    "    }" +
-                    "    document.querySelectorAll('a[target=_blank]').forEach(function(a){ a.removeAttribute('target'); });" +
-                    "    document.querySelectorAll('ins, [id*=google_ads], [class*=adsbox], [class*=ad-banner]').forEach(function(el){ el.remove(); });" +
-                    "  };" +
-                    "  sweep();" +
-                    "  if(!window.__dikaSweep){ window.__dikaSweep = setInterval(sweep, 900); }" +
-                    "})();";
-                view.evaluateJavascript(adBlockJs, null);
+                view.evaluateJavascript(getAdBlockScript(), null);
             }
         });
 
@@ -211,6 +277,24 @@ public class MainActivity extends Activity {
             @Override
             public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
                 return false;
+            }
+
+            @Override
+            public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
+                result.cancel();
+                return true;
+            }
+
+            @Override
+            public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
+                result.cancel();
+                return true;
+            }
+
+            @Override
+            public boolean onJsPrompt(WebView view, String url, String message, String defaultValue, JsPromptResult result) {
+                result.cancel();
+                return true;
             }
 
             @Override
