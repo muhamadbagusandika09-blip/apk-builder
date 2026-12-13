@@ -1,4 +1,4 @@
-package com.htmltoapk.gta5;
+package com.htmltoapk.dika;
 
 import android.app.Activity;
 import android.content.ContentValues;
@@ -197,7 +197,7 @@ public class MainActivity extends Activity {
         });
 
         root.addView(webView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        webView.loadUrl("https://v2.fiveplay.lol/game.html?mode=sandbox&cfg=1");
+        webView.loadUrl("file:///android_asset/www/index.html");
 
         
 
