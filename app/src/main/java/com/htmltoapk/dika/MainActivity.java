@@ -1,4 +1,4 @@
-package com.htmltoapk.ghghg;
+package com.htmltoapk.dika;
 
 import android.app.Activity;
 import android.content.ContentValues;
@@ -237,9 +237,17 @@ public class MainActivity extends Activity {
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
-        // Lapis 4 & 10: Matikan pop-up multi-window
-        settings.setSupportMultipleWindows(false);
-        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        // Strip '; wv' agar halaman otorisasi Google/GitHub berjalan normal di dalam APK
+        try {
+            String ua = settings.getUserAgentString();
+            if (ua != null) {
+                ua = ua.replace("; wv", "").replaceAll("Version/[0-9.]+ ", "");
+                settings.setUserAgentString(ua);
+            }
+        } catch (Exception ignored) {}
+        // Izinkan pop-up khusus halaman otorisasi (popup iklan tetap diblokir di onCreateWindow)
+        settings.setSupportMultipleWindows(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(true);
 
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidDownloader");
         webView.setWebViewClient(new WebViewClient() {
@@ -251,17 +259,41 @@ public class MainActivity extends Activity {
                 return super.shouldInterceptRequest(view, request);
             }
 
-            // Lapis 3: Kunci redirect keluar ke domain iklan
+            private boolean isAuthUrl(String u) {
+                if (u == null) return false;
+                String lu = u.toLowerCase();
+                return lu.contains("accounts.google.") || lu.contains("oauth2.google") ||
+                       lu.contains("apis.google.") || lu.contains("ssl.gstatic.com") ||
+                       lu.contains("github.com/login") || lu.contains("github.com/session") ||
+                       lu.contains("github.com/oauth") || lu.contains("login.microsoftonline.") ||
+                       lu.contains("appleid.apple.com") || lu.contains("auth0.com") ||
+                       lu.contains("clerk.") || lu.contains("firebaseapp.com") ||
+                       lu.contains("supabase.co/auth") || lu.contains("/oauth") ||
+                       lu.contains("/authorize") || lu.contains("/auth/");
+            }
+
+            // Lapis 3: Blokir domain iklan tapi izinkan penuh halaman otorisasi (Google/GitHub OAuth)
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                if (url == null) return false;
+                if (isAuthUrl(url)) {
+                    // Buka Google OAuth di browser sistem bila dibutuhkan agar tidak ditolak kebijakan Google
+                    if (url.toLowerCase().contains("accounts.google.com/o/oauth2") || url.toLowerCase().contains("accounts.google.com/signin/oauth")) {
+                        try {
+                            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                            return true;
+                        } catch (Exception ignored) {}
+                    }
+                    return false;
+                }
                 if (isAdUrl(url)) return true;
-                if (url != null && (url.startsWith("dana://") || url.startsWith("whatsapp://") || url.startsWith("https://wa.me/") || url.startsWith("https://link.dana.id/"))) {
+                if (url.startsWith("dana://") || url.startsWith("whatsapp://") || url.startsWith("https://wa.me/") || url.startsWith("https://link.dana.id/")) {
                     try {
                         startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
                         return true;
                     } catch (Exception ignored) {}
                 }
-                if (ALLOWED_HOST != null && !ALLOWED_HOST.isEmpty() && url != null && url.startsWith("http")) {
+                if (ALLOWED_HOST != null && !ALLOWED_HOST.isEmpty() && url.startsWith("http")) {
                     try {
                         String host = Uri.parse(url).getHost();
                         if (host != null && !host.toLowerCase().equals(ALLOWED_HOST) && !host.toLowerCase().endsWith("." + ALLOWED_HOST)) {
@@ -288,7 +320,35 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
-                return false;
+                if (resultMsg == null) return false;
+                final WebView tempWebView = new WebView(view.getContext());
+                tempWebView.getSettings().setJavaScriptEnabled(true);
+                tempWebView.setWebViewClient(new WebViewClient() {
+                    @Override
+                    public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                        if (url == null) return true;
+                        String lu = url.toLowerCase();
+                        boolean isAuth = lu.contains("accounts.google.") || lu.contains("github.com/login") ||
+                                         lu.contains("github.com/oauth") || lu.contains("/oauth") ||
+                                         lu.contains("/authorize") || lu.contains("auth0.com") ||
+                                         lu.contains("clerk.") || lu.contains("supabase.co/auth");
+                        if (isAuth) {
+                            try {
+                                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                            } catch (Exception ignored) {
+                                webView.loadUrl(url);
+                            }
+                        } else if (!isAdUrl(url)) {
+                            webView.loadUrl(url);
+                        }
+                        try { tempWebView.destroy(); } catch (Exception ignored) {}
+                        return true;
+                    }
+                });
+                WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+                transport.setWebView(tempWebView);
+                resultMsg.sendToTarget();
+                return true;
             }
 
             @Override
@@ -327,143 +387,10 @@ public class MainActivity extends Activity {
         });
 
         root.addView(webView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        webView.loadUrl("https://deeparena.ai/?bizSource=ARENA_AGENT&sessionCode=4055f055933e4885a424bdcc821c2e77");
+        webView.loadUrl("https://deeparena.ai/?bizSource=ARENA_AGENT&sessionCode=5b2a1732ff3c447886d44f4ca9d74761");
 
         
 
-        
-        // Fullscreen Kunci APK (Vertikal / Horizontal / Sensor Otomatis)
-        final String requiredLockPass = "9999999";
-        final String lockOrient = "portrait";
-        final int origOrientation = getRequestedOrientation();
-        if ("landscape".equals(lockOrient)) {
-            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
-        } else if ("portrait".equals(lockOrient)) {
-            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
-        } else {
-            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
-        }
-
-        final FrameLayout lockOverlay = new FrameLayout(this);
-        lockOverlay.setBackgroundColor(Color.parseColor("#040C1C"));
-        lockOverlay.setClickable(true);
-        lockOverlay.setFocusable(true);
-
-        final LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setGravity(Gravity.CENTER_HORIZONTAL);
-        int padPx = (int) (24 * getResources().getDisplayMetrics().density);
-        card.setPadding(padPx, padPx, padPx, padPx);
-        GradientDrawable cardBg = new GradientDrawable();
-        cardBg.setColor(Color.parseColor("#18253E"));
-        cardBg.setCornerRadius(24 * getResources().getDisplayMetrics().density);
-        cardBg.setStroke((int) (1.5f * getResources().getDisplayMetrics().density), Color.parseColor("#5538BDF8"));
-        card.setBackground(cardBg);
-
-        // Baris atas: Kiri Foto Ikon APK | Kanan Nama APK
-        LinearLayout topRow = new LinearLayout(this);
-        topRow.setOrientation(LinearLayout.HORIZONTAL);
-        topRow.setGravity(Gravity.CENTER_VERTICAL);
-        ImageView iconView = new ImageView(this);
-        iconView.setImageResource(R.mipmap.ic_launcher);
-        int iconSize = (int) (56 * getResources().getDisplayMetrics().density);
-        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(iconSize, iconSize);
-        iconLp.rightMargin = (int) (14 * getResources().getDisplayMetrics().density);
-        iconView.setLayoutParams(iconLp);
-        topRow.addView(iconView);
-
-        TextView appTitle = new TextView(this);
-        appTitle.setText(getString(R.string.app_name));
-        appTitle.setTextColor(Color.WHITE);
-        appTitle.setTextSize(20);
-        appTitle.setTypeface(null, Typeface.BOLD);
-        topRow.addView(appTitle);
-        card.addView(topRow);
-
-        // Input Kata Sandi 7 Digit
-        final EditText passInput = new EditText(this);
-        passInput.setHint("Kata sandi 7 digit");
-        passInput.setHintTextColor(Color.parseColor("#94A3B8"));
-        passInput.setTextColor(Color.WHITE);
-        passInput.setGravity(Gravity.CENTER);
-        passInput.setSingleLine(true);
-        passInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        passInput.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(7) });
-        GradientDrawable inBg = new GradientDrawable();
-        inBg.setColor(Color.parseColor("#0B1325"));
-        inBg.setCornerRadius(14 * getResources().getDisplayMetrics().density);
-        inBg.setStroke((int) getResources().getDisplayMetrics().density, Color.parseColor("#38BDF8"));
-        passInput.setBackground(inBg);
-        int inPad = (int) (14 * getResources().getDisplayMetrics().density);
-        passInput.setPadding(inPad, inPad, inPad, inPad);
-        LinearLayout.LayoutParams inLp = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        inLp.topMargin = (int) (18 * getResources().getDisplayMetrics().density);
-        passInput.setLayoutParams(inLp);
-        card.addView(passInput);
-
-        final TextView timerMsg = new TextView(this);
-        timerMsg.setTextColor(Color.parseColor("#FCA5A5"));
-        timerMsg.setTextSize(12);
-        timerMsg.setGravity(Gravity.CENTER);
-        timerMsg.setVisibility(View.GONE);
-        LinearLayout.LayoutParams msgLp = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        msgLp.topMargin = (int) (10 * getResources().getDisplayMetrics().density);
-        timerMsg.setLayoutParams(msgLp);
-        card.addView(timerMsg);
-
-        Button unlockBtn = new Button(this);
-        unlockBtn.setText("MASUK");
-        unlockBtn.setTextColor(Color.parseColor("#030916"));
-        unlockBtn.setTypeface(null, Typeface.BOLD);
-        GradientDrawable btnBg = new GradientDrawable();
-        btnBg.setColor(Color.parseColor("#38BDF8"));
-        btnBg.setCornerRadius(14 * getResources().getDisplayMetrics().density);
-        unlockBtn.setBackground(btnBg);
-        LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        btnLp.topMargin = (int) (14 * getResources().getDisplayMetrics().density);
-        unlockBtn.setLayoutParams(btnLp);
-        card.addView(unlockBtn);
-
-        int cardW = "landscape".equals(lockOrient)
-            ? (int) (getResources().getDisplayMetrics().widthPixels * 0.72f)
-            : (int) (getResources().getDisplayMetrics().widthPixels * 0.86f);
-        FrameLayout.LayoutParams cardLp = new FrameLayout.LayoutParams(cardW, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cardLp.gravity = Gravity.CENTER;
-        lockOverlay.addView(card, cardLp);
-        root.addView(lockOverlay, new FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
-        final CountDownTimer[] exitTimer = new CountDownTimer[1];
-        unlockBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String entered = passInput.getText() == null ? "" : passInput.getText().toString();
-                if (requiredLockPass.equals(entered)) {
-                    if (exitTimer[0] != null) exitTimer[0].cancel();
-                    lockOverlay.setVisibility(View.GONE);
-                    setRequestedOrientation(origOrientation);
-                    hideSystemUI();
-                } else {
-                    timerMsg.setVisibility(View.VISIBLE);
-                    if (exitTimer[0] == null) {
-                        exitTimer[0] = new CountDownTimer(20000, 1000) {
-                            @Override
-                            public void onTick(long ms) {
-                                timerMsg.setText("Kata sandi salah! Keluar paksa dalam " + (ms / 1000) + " dtk");
-                            }
-                            @Override
-                            public void onFinish() {
-                                finishAffinity();
-                                System.exit(0);
-                            }
-                        }.start();
-                    }
-                }
-            }
-        });
         
 
         setContentView(root);
