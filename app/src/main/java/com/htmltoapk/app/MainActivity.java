@@ -1,4 +1,4 @@
-package com.htmltoapk.gamehoror;
+package com.htmltoapk.app;
 
 import android.app.Activity;
 import android.content.ContentValues;

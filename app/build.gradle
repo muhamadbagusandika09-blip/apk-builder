@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.htmltoapk.gamehoror'
+    namespace 'com.htmltoapk.app'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.htmltoapk.gamehoror"
+        applicationId "com.htmltoapk.app"
         minSdk 24
         targetSdk 34
         versionCode 1
