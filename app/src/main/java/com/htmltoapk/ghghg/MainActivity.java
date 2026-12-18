@@ -1,4 +1,4 @@
-package com.htmltoapk.aideeparenav1;
+package com.htmltoapk.ghghg;
 
 import android.app.Activity;
 import android.content.ContentValues;
@@ -327,7 +327,7 @@ public class MainActivity extends Activity {
         });
 
         root.addView(webView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        webView.loadUrl("https://deeparena.ai/?bizSource=ARENA_AGENT&sessionCode=5b2a1732ff3c447886d44f4ca9d74761");
+        webView.loadUrl("https://deeparena.ai/?bizSource=ARENA_AGENT&sessionCode=4055f055933e4885a424bdcc821c2e77");
 
         
 

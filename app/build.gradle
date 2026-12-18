@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.htmltoapk.aideeparenav1'
+    namespace 'com.htmltoapk.ghghg'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.htmltoapk.aideeparenav1"
+        applicationId "com.htmltoapk.ghghg"
         minSdk 24
         targetSdk 34
         versionCode 1
