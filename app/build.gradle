@@ -10,8 +10,8 @@ android {
         applicationId "com.htmltoapk.minecraftjadul"
         minSdk 24
         targetSdk 34
-        versionCode 3
-        versionName "6.9.0"
+        versionCode 1
+        versionName "3.9.6.8.2.21"
     }
 
     buildTypes {
