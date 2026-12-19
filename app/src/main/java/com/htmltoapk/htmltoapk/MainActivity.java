@@ -1,4 +1,4 @@
-package com.htmltoapk.dika;
+package com.htmltoapk.htmltoapk;
 
 import android.app.Activity;
 import android.content.ContentValues;
@@ -59,7 +59,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private static final int FILE_CHOOSER_REQ = 1001;
-    private static final String ALLOWED_HOST = "deeparena.ai";
+    private static final String ALLOWED_HOST = "";
 
     // Lapis 1: Daftar 100+ domain jaringan iklan, tracker & pop-under
     private static final Set<String> AD_HOSTS = new HashSet<String>(Arrays.asList(
@@ -387,7 +387,7 @@ public class MainActivity extends Activity {
         });
 
         root.addView(webView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        webView.loadUrl("https://deeparena.ai/?bizSource=ARENA_AGENT&sessionCode=5b2a1732ff3c447886d44f4ca9d74761");
+        webView.loadUrl("file:///android_asset/www/index.html");
 
         
 
