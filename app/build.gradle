@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.htmltoapk.minecraft'
+    namespace 'com.htmltoapk.htmltocros'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.htmltoapk.minecraft"
+        applicationId "com.htmltoapk.htmltocros"
         minSdk 24
         targetSdk 34
         versionCode 1

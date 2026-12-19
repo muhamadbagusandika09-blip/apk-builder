@@ -1,4 +1,4 @@
-package com.htmltoapk.minecraft;
+package com.htmltoapk.htmltocros;
 
 import android.app.Activity;
 import android.content.ContentValues;
