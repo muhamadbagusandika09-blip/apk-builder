@@ -3,15 +3,15 @@ plugins {
 }
 
 android {
-    namespace 'com.htmltoapk.minecraftjadul'
+    namespace 'com.htmltoapk.htmltoapk'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.htmltoapk.minecraftjadul"
+        applicationId "com.htmltoapk.htmltoapk"
         minSdk 24
         targetSdk 34
         versionCode 1
-        versionName "3.9.6.8.2.21"
+        versionName "1.0.0"
     }
 
     buildTypes {

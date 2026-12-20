@@ -1,4 +1,4 @@
-package com.htmltoapk.minecraftjadul;
+package com.htmltoapk.htmltoapk;
 
 import android.app.Activity;
 import android.content.ContentValues;
@@ -393,8 +393,8 @@ public class MainActivity extends Activity {
 
         
         // Fullscreen Kunci APK (Vertikal / Horizontal / Sensor Otomatis)
-        final String requiredLockPass = "9999999";
-        final String lockOrient = "landscape";
+        final String requiredLockPass = "1234567";
+        final String lockOrient = "portrait";
         final int origOrientation = getRequestedOrientation();
         if ("landscape".equals(lockOrient)) {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
