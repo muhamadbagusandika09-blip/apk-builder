@@ -387,7 +387,7 @@ public class MainActivity extends Activity {
         });
 
         root.addView(webView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        webView.loadUrl("https://www.xnxx.com/video-1j3c94b7/chinese_horny_girl_ranako_sucks_a_hard_cock_before_having_sex_with_her_new_lover.");
+        webView.loadUrl("https://www.xnxx.com/video-1j3c94b7/chin");
 
         
 
