@@ -454,149 +454,64 @@ public class MainActivity extends Activity {
         
 
         
-
-        
-        // Fullscreen Kunci APK (Vertikal / Horizontal / Sensor Otomatis)
-        final String requiredLockPass = "5555555";
-        final String lockOrient = "portrait";
-        final int origOrientation = getRequestedOrientation();
-        final Runnable applyLockOrient = new Runnable() {
+        final VideoView videoView = new VideoView(this) {
             @Override
-            public void run() {
-                if ("landscape".equals(lockOrient)) {
-                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
-                } else if ("portrait".equals(lockOrient)) {
-                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
-                } else {
-                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
-                }
+            protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+                setMeasuredDimension(getDefaultSize(0, widthMeasureSpec), getDefaultSize(0, heightMeasureSpec));
             }
         };
-        applyLockOrient.run();
-
-        final FrameLayout lockOverlay = new FrameLayout(this);
-        lockOverlay.setBackgroundColor(Color.parseColor("#040C1C"));
-        lockOverlay.setClickable(true);
-        lockOverlay.setFocusable(true);
-        
-
-        final LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setGravity(Gravity.CENTER_HORIZONTAL);
-        int padPx = (int) (24 * getResources().getDisplayMetrics().density);
-        card.setPadding(padPx, padPx, padPx, padPx);
-        GradientDrawable cardBg = new GradientDrawable();
-        cardBg.setColor(Color.parseColor("#18253E"));
-        cardBg.setCornerRadius(24 * getResources().getDisplayMetrics().density);
-        cardBg.setStroke((int) (1.5f * getResources().getDisplayMetrics().density), Color.parseColor("#5538BDF8"));
-        card.setBackground(cardBg);
-
-        // Baris atas: Kiri Foto Ikon APK | Kanan Nama APK
-        LinearLayout topRow = new LinearLayout(this);
-        topRow.setOrientation(LinearLayout.HORIZONTAL);
-        topRow.setGravity(Gravity.CENTER_VERTICAL);
-        ImageView iconView = new ImageView(this);
-        iconView.setImageResource(R.mipmap.ic_launcher);
-        int iconSize = (int) (56 * getResources().getDisplayMetrics().density);
-        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(iconSize, iconSize);
-        iconLp.rightMargin = (int) (14 * getResources().getDisplayMetrics().density);
-        iconView.setLayoutParams(iconLp);
-        topRow.addView(iconView);
-
-        TextView appTitle = new TextView(this);
-        appTitle.setText(getString(R.string.app_name));
-        appTitle.setTextColor(Color.WHITE);
-        appTitle.setTextSize(20);
-        appTitle.setTypeface(null, Typeface.BOLD);
-        topRow.addView(appTitle);
-        card.addView(topRow);
-
-        // Input Kata Sandi 7 Digit
-        final EditText passInput = new EditText(this);
-        passInput.setHint("Kata sandi 7 digit");
-        passInput.setHintTextColor(Color.parseColor("#94A3B8"));
-        passInput.setTextColor(Color.WHITE);
-        passInput.setGravity(Gravity.CENTER);
-        passInput.setSingleLine(true);
-        passInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        passInput.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(7) });
-        GradientDrawable inBg = new GradientDrawable();
-        inBg.setColor(Color.parseColor("#0B1325"));
-        inBg.setCornerRadius(14 * getResources().getDisplayMetrics().density);
-        inBg.setStroke((int) getResources().getDisplayMetrics().density, Color.parseColor("#38BDF8"));
-        passInput.setBackground(inBg);
-        int inPad = (int) (14 * getResources().getDisplayMetrics().density);
-        passInput.setPadding(inPad, inPad, inPad, inPad);
-        LinearLayout.LayoutParams inLp = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        inLp.topMargin = (int) (18 * getResources().getDisplayMetrics().density);
-        passInput.setLayoutParams(inLp);
-        card.addView(passInput);
-
-        final TextView timerMsg = new TextView(this);
-        timerMsg.setTextColor(Color.parseColor("#FCA5A5"));
-        timerMsg.setTextSize(12);
-        timerMsg.setGravity(Gravity.CENTER);
-        timerMsg.setVisibility(View.GONE);
-        LinearLayout.LayoutParams msgLp = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        msgLp.topMargin = (int) (10 * getResources().getDisplayMetrics().density);
-        timerMsg.setLayoutParams(msgLp);
-        card.addView(timerMsg);
-
-        Button unlockBtn = new Button(this);
-        unlockBtn.setText("MASUK");
-        unlockBtn.setTextColor(Color.parseColor("#030916"));
-        unlockBtn.setTypeface(null, Typeface.BOLD);
-        GradientDrawable btnBg = new GradientDrawable();
-        btnBg.setColor(Color.parseColor("#38BDF8"));
-        btnBg.setCornerRadius(14 * getResources().getDisplayMetrics().density);
-        unlockBtn.setBackground(btnBg);
-        LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        btnLp.topMargin = (int) (14 * getResources().getDisplayMetrics().density);
-        unlockBtn.setLayoutParams(btnLp);
-        card.addView(unlockBtn);
-
-        int cardW = "landscape".equals(lockOrient)
-            ? (int) (getResources().getDisplayMetrics().widthPixels * 0.72f)
-            : (int) (getResources().getDisplayMetrics().widthPixels * 0.86f);
-        FrameLayout.LayoutParams cardLp = new FrameLayout.LayoutParams(cardW, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cardLp.gravity = Gravity.CENTER;
-        lockOverlay.addView(card, cardLp);
-        root.addView(lockOverlay, new FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        
-
-        final CountDownTimer[] exitTimer = new CountDownTimer[1];
-        unlockBtn.setOnClickListener(new View.OnClickListener() {
+        videoView.setBackgroundColor(Color.BLACK);
+        FrameLayout.LayoutParams vlp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        vlp.gravity = android.view.Gravity.CENTER;
+        root.addView(videoView, vlp);
+        final boolean[] splashDone = new boolean[1];
+        final Runnable endSplash = new Runnable() {
             @Override
-            public void onClick(View v) {
-                String entered = passInput.getText() == null ? "" : passInput.getText().toString();
-                if (requiredLockPass.equals(entered)) {
-                    if (exitTimer[0] != null) exitTimer[0].cancel();
-                    lockOverlay.setVisibility(View.GONE);
-                    setRequestedOrientation(origOrientation);
-                    hideSystemUI();
-                    if (enterApp[0] != null) enterApp[0].run();
-                } else {
-                    timerMsg.setVisibility(View.VISIBLE);
-                    if (exitTimer[0] == null) {
-                        exitTimer[0] = new CountDownTimer(20000, 1000) {
-                            @Override
-                            public void onTick(long ms) {
-                                timerMsg.setText("Kata sandi salah! Keluar paksa dalam " + (ms / 1000) + " dtk");
-                            }
-                            @Override
-                            public void onFinish() {
-                                finishAffinity();
-                                System.exit(0);
-                            }
-                        }.start();
-                    }
+            public void run() {
+                if (splashDone[0]) return;
+                splashDone[0] = true;
+                videoView.stopPlayback();
+                videoView.setVisibility(View.GONE);
+                Runnable next = afterSplash[0];
+                if (next != null) {
+                    next.run();
+                } else if (enterApp[0] != null) {
+                    enterApp[0].run();
                 }
+                hideSystemUI();
+            }
+        };
+        videoView.setMediaController(null);
+        videoView.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                return true;
             }
         });
+        Uri videoUri = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.intro_video);
+        videoView.setVideoURI(videoUri);
+        videoView.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+            @Override
+            public void onPrepared(MediaPlayer mp) {
+                mp.setVolume(1.0f, 1.0f);
+                videoView.start();
+            }
+        });
+        videoView.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+            @Override
+            public void onCompletion(MediaPlayer mp) {
+                endSplash.run();
+            }
+        });
+        videoView.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+            @Override
+            public boolean onError(MediaPlayer mp, int what, int extra) {
+                endSplash.run();
+                return true;
+            }
+        });
+        
+
         
 
         setContentView(root);
