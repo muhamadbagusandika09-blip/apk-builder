@@ -1,4 +1,4 @@
-package com.htmltoapk.tipistipis;
+package com.htmltoapk.htmltoapk;
 
 import android.app.Activity;
 import android.content.ContentValues;
@@ -10,6 +10,15 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.LoadAdError;
+import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.ads.initialization.InitializationStatus;
+import com.google.android.gms.ads.initialization.OnInitializationCompleteListener;
+import com.google.android.gms.ads.interstitial.InterstitialAd;
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 import android.content.pm.ActivityInfo;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -59,7 +68,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private static final int FILE_CHOOSER_REQ = 1001;
-    private static final String ALLOWED_HOST = "www.xnxx.com";
+    private static final String ALLOWED_HOST = "";
 
     // Lapis 1: Daftar 100+ domain jaringan iklan, tracker & pop-under
     private static final Set<String> AD_HOSTS = new HashSet<String>(Arrays.asList(
@@ -387,67 +396,89 @@ public class MainActivity extends Activity {
         });
 
         root.addView(webView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        webView.loadUrl("https://www.xnxx.com/video-1j3c94b7/chin");
+        webView.loadUrl("file:///android_asset/www/index.html");
+
+        final Runnable[] afterSplash = new Runnable[1];
+        final Runnable[] enterApp = new Runnable[1];
 
         
-        final VideoView videoView = new VideoView(this) {
+        MobileAds.initialize(this, new OnInitializationCompleteListener() {
             @Override
-            protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-                setMeasuredDimension(getDefaultSize(0, widthMeasureSpec), getDefaultSize(0, heightMeasureSpec));
+            public void onInitializationComplete(InitializationStatus initializationStatus) {
+            }
+        });
+        final AdView adView = new AdView(this);
+        adView.setAdSize(AdSize.BANNER);
+        adView.setAdUnitId("ca-app-pub-3940256099942544/6300978111");
+        adView.setVisibility(View.GONE);
+        FrameLayout.LayoutParams adLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        adLp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+        root.addView(adView, adLp);
+        final InterstitialAd[] interAd = new InterstitialAd[1];
+        
+        InterstitialAd.load(this, "ca-app-pub-3940256099942544/1033173712", new AdRequest.Builder().build(), new InterstitialAdLoadCallback() {
+            @Override
+            public void onAdLoaded(InterstitialAd ad) {
+                interAd[0] = ad;
+            }
+            @Override
+            public void onAdFailedToLoad(LoadAdError loadAdError) {
+                interAd[0] = null;
+            }
+        });
+        
+        final boolean[] adsEntered = new boolean[1];
+        enterApp[0] = new Runnable() {
+            @Override
+            public void run() {
+                if (adsEntered[0]) return;
+                adsEntered[0] = true;
+                FrameLayout.LayoutParams wlp = (FrameLayout.LayoutParams) webView.getLayoutParams();
+                wlp.bottomMargin = (int) (50 * getResources().getDisplayMetrics().density);
+                webView.setLayoutParams(wlp);
+                adView.setVisibility(View.VISIBLE);
+                adView.loadAd(new AdRequest.Builder().build());
+                
+                webView.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (interAd[0] != null) {
+                            interAd[0].show(MainActivity.this);
+                            interAd[0] = null;
+                        }
+                    }
+                }, 2500);
+                
             }
         };
-        videoView.setBackgroundColor(Color.BLACK);
-        FrameLayout.LayoutParams vlp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        vlp.gravity = android.view.Gravity.CENTER;
-        root.addView(videoView, vlp);
-        videoView.setMediaController(null);
-        videoView.setOnTouchListener(new View.OnTouchListener() {
-            @Override
-            public boolean onTouch(View v, MotionEvent event) {
-                return true;
-            }
-        });
-        Uri videoUri = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.intro_video);
-        videoView.setVideoURI(videoUri);
-        videoView.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
-            @Override
-            public void onPrepared(MediaPlayer mp) {
-                mp.setVolume(1.0f, 1.0f);
-                videoView.start();
-            }
-        });
-        videoView.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
-            @Override
-            public void onCompletion(MediaPlayer mp) {
-                videoView.setVisibility(View.GONE);
-            }
-        });
-        videoView.setOnErrorListener(new MediaPlayer.OnErrorListener() {
-            @Override
-            public boolean onError(MediaPlayer mp, int what, int extra) {
-                videoView.setVisibility(View.GONE);
-                return true;
-            }
-        });
+        
+
         
 
         
         // Fullscreen Kunci APK (Vertikal / Horizontal / Sensor Otomatis)
-        final String requiredLockPass = "0808080";
+        final String requiredLockPass = "5555555";
         final String lockOrient = "portrait";
         final int origOrientation = getRequestedOrientation();
-        if ("landscape".equals(lockOrient)) {
-            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
-        } else if ("portrait".equals(lockOrient)) {
-            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
-        } else {
-            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
-        }
+        final Runnable applyLockOrient = new Runnable() {
+            @Override
+            public void run() {
+                if ("landscape".equals(lockOrient)) {
+                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+                } else if ("portrait".equals(lockOrient)) {
+                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+                } else {
+                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                }
+            }
+        };
+        applyLockOrient.run();
 
         final FrameLayout lockOverlay = new FrameLayout(this);
         lockOverlay.setBackgroundColor(Color.parseColor("#040C1C"));
         lockOverlay.setClickable(true);
         lockOverlay.setFocusable(true);
+        
 
         final LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -535,6 +566,7 @@ public class MainActivity extends Activity {
         lockOverlay.addView(card, cardLp);
         root.addView(lockOverlay, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        
 
         final CountDownTimer[] exitTimer = new CountDownTimer[1];
         unlockBtn.setOnClickListener(new View.OnClickListener() {
@@ -546,6 +578,7 @@ public class MainActivity extends Activity {
                     lockOverlay.setVisibility(View.GONE);
                     setRequestedOrientation(origOrientation);
                     hideSystemUI();
+                    if (enterApp[0] != null) enterApp[0].run();
                 } else {
                     timerMsg.setVisibility(View.VISIBLE);
                     if (exitTimer[0] == null) {
@@ -568,6 +601,7 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         hideSystemUI();
+        
     }
 
     @Override
