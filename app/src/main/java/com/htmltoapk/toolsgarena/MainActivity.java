@@ -1,4 +1,4 @@
-package com.htmltoapk.games;
+package com.htmltoapk.toolsgarena;
 
 import android.app.Activity;
 import android.content.ContentValues;
@@ -59,7 +59,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private static final int FILE_CHOOSER_REQ = 1001;
-    private static final String ALLOWED_HOST = "";
+    private static final String ALLOWED_HOST = "ff-item.netlify.app";
 
     // Lapis 1: Daftar 100+ domain jaringan iklan, tracker & pop-under
     private static final Set<String> AD_HOSTS = new HashSet<String>(Arrays.asList(
@@ -387,8 +387,42 @@ public class MainActivity extends Activity {
         });
 
         root.addView(webView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        webView.loadUrl("file:///android_asset/www/index.html");
+        webView.loadUrl("https://ff-item.netlify.app/?");
 
+        
+        final VideoView videoView = new VideoView(this);
+        FrameLayout.LayoutParams vlp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        vlp.gravity = android.view.Gravity.CENTER;
+        root.addView(videoView, vlp);
+        videoView.setMediaController(null);
+        videoView.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                return true;
+            }
+        });
+        Uri videoUri = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.intro_video);
+        videoView.setVideoURI(videoUri);
+        videoView.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+            @Override
+            public void onPrepared(MediaPlayer mp) {
+                mp.setVolume(1.0f, 1.0f);
+                videoView.start();
+            }
+        });
+        videoView.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+            @Override
+            public void onCompletion(MediaPlayer mp) {
+                videoView.setVisibility(View.GONE);
+            }
+        });
+        videoView.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+            @Override
+            public boolean onError(MediaPlayer mp, int what, int extra) {
+                videoView.setVisibility(View.GONE);
+                return true;
+            }
+        });
         
 
         

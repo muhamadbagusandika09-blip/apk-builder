@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.htmltoapk.games'
+    namespace 'com.htmltoapk.toolsgarena'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.htmltoapk.games"
+        applicationId "com.htmltoapk.toolsgarena"
         minSdk 24
         targetSdk 34
         versionCode 1
