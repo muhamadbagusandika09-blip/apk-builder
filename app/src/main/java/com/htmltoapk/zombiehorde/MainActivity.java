@@ -1,4 +1,4 @@
-package com.htmltoapk.qrisjbproject;
+package com.htmltoapk.zombiehorde;
 
 import android.app.Activity;
 import android.content.ContentValues;
@@ -59,7 +59,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private static final int FILE_CHOOSER_REQ = 1001;
-    private static final String ALLOWED_HOST = "";
+    private static final String ALLOWED_HOST = "zombie-horde.tesana.com";
 
     // Lapis 1: Daftar 100+ domain jaringan iklan, tracker & pop-under
     private static final Set<String> AD_HOSTS = new HashSet<String>(Arrays.asList(
@@ -387,7 +387,7 @@ public class MainActivity extends Activity {
         });
 
         root.addView(webView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        webView.loadUrl("file:///android_asset/www/index.html");
+        webView.loadUrl("https://zombie-horde.tesana.com/?src=share");
 
         final Runnable[] afterSplash = new Runnable[1];
         final Runnable[] enterApp = new Runnable[1];
