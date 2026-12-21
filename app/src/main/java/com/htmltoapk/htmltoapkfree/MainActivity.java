@@ -1,4 +1,4 @@
-package com.htmltoapk.htmltoapk;
+package com.htmltoapk.htmltoapkfree;
 
 import android.app.Activity;
 import android.content.ContentValues;
@@ -10,7 +10,9 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.FullScreenContentCallback;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.LoadAdError;
@@ -396,8 +398,7 @@ public class MainActivity extends Activity {
         });
 
         root.addView(webView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        webView.setVisibility(View.INVISIBLE);
-        
+        webView.loadUrl("file:///android_asset/www/index.html");
 
         final Runnable[] afterSplash = new Runnable[1];
         final Runnable[] enterApp = new Runnable[1];
@@ -416,68 +417,29 @@ public class MainActivity extends Activity {
         adLp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
         root.addView(adView, adLp);
         final InterstitialAd[] interAd = new InterstitialAd[1];
-        
-        InterstitialAd.load(this, "ca-app-pub-3940256099942544/1033173712", new AdRequest.Builder().build(), new InterstitialAdLoadCallback() {
-            @Override
-            public void onAdLoaded(InterstitialAd ad) {
-                interAd[0] = ad;
-            }
-            @Override
-            public void onAdFailedToLoad(LoadAdError loadAdError) {
-                interAd[0] = null;
-            }
-        });
-        
         final boolean[] adsEntered = new boolean[1];
+        
         enterApp[0] = new Runnable() {
             @Override
             public void run() {
                 if (adsEntered[0]) return;
                 adsEntered[0] = true;
-                webView.setVisibility(View.VISIBLE);
-                if (webView.getUrl() == null || webView.getUrl().isEmpty()) {
-                    webView.loadUrl("file:///android_asset/www/index.html");
-                }
                 FrameLayout.LayoutParams wlp = (FrameLayout.LayoutParams) webView.getLayoutParams();
                 wlp.bottomMargin = (int) (50 * getResources().getDisplayMetrics().density);
                 webView.setLayoutParams(wlp);
                 adView.setVisibility(View.VISIBLE);
                 adView.loadAd(new AdRequest.Builder().build());
-                
-                webView.postDelayed(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (interAd[0] != null) {
-                            interAd[0].show(MainActivity.this);
-                            interAd[0] = null;
-                        }
-                    }
-                }, 2500);
-                
             }
         };
         
 
         
-        final int[] vidDims = new int[]{0, 0};
         final VideoView videoView = new VideoView(this) {
             @Override
             protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-                int w = getDefaultSize(0, widthMeasureSpec);
-                int h = getDefaultSize(0, heightMeasureSpec);
-                if (vidDims[0] > 0 && vidDims[1] > 0 && w > 0 && h > 0) {
-                    float videoRatio = (float) vidDims[0] / (float) vidDims[1];
-                    float screenRatio = (float) w / (float) h;
-                    if (videoRatio > screenRatio) {
-                        h = Math.round(w / videoRatio);
-                    } else {
-                        w = Math.round(h * videoRatio);
-                    }
-                }
-                setMeasuredDimension(w, h);
+                setMeasuredDimension(getDefaultSize(0, widthMeasureSpec), getDefaultSize(0, heightMeasureSpec));
             }
         };
-        videoView.setBackgroundColor(Color.BLACK);
         FrameLayout.LayoutParams vlp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         vlp.gravity = android.view.Gravity.CENTER;
         root.addView(videoView, vlp);
@@ -510,9 +472,6 @@ public class MainActivity extends Activity {
         videoView.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
             @Override
             public void onPrepared(MediaPlayer mp) {
-                vidDims[0] = mp.getVideoWidth();
-                vidDims[1] = mp.getVideoHeight();
-                videoView.requestLayout();
                 mp.setVolume(1.0f, 1.0f);
                 videoView.start();
             }
@@ -534,7 +493,7 @@ public class MainActivity extends Activity {
 
         
         // Fullscreen Kunci APK (Vertikal / Horizontal / Sensor Otomatis)
-        final String requiredLockPass = "1111111";
+        final String requiredLockPass = "9999999";
         final String lockOrient = "portrait";
         final int origOrientation = getRequestedOrientation();
         final Runnable applyLockOrient = new Runnable() {
