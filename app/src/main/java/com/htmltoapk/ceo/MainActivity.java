@@ -1,4 +1,4 @@
-package com.htmltoapk.zombiehorde;
+package com.htmltoapk.ceo;
 
 import android.app.Activity;
 import android.content.ContentValues;
@@ -10,6 +10,10 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
+import android.webkit.WebResourceError;
 import android.content.pm.ActivityInfo;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -59,7 +63,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private static final int FILE_CHOOSER_REQ = 1001;
-    private static final String ALLOWED_HOST = "zombie-horde.tesana.com";
+    private static final String ALLOWED_HOST = "www.xnxx.com";
 
     // Lapis 1: Daftar 100+ domain jaringan iklan, tracker & pop-under
     private static final Set<String> AD_HOSTS = new HashSet<String>(Arrays.asList(
@@ -234,6 +238,7 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
         settings.setDatabaseEnabled(true);
+        settings.setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
@@ -311,9 +316,18 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                super.onReceivedError(view, request, error);
+                if (request != null && request.isForMainFrame()) {
+                    view.loadUrl("file:///android_asset/www/index.html");
+                }
+            }
+
+            @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 view.evaluateJavascript(getAdBlockScript(), null);
+                view.evaluateJavascript("(function(){try{if(location.protocol.startsWith('http')){localStorage.setItem('apk_offline_last_url', location.href);localStorage.setItem('apk_offline_snapshot_html', document.documentElement.outerHTML);if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){});}}}catch(e){}})();", null);
             }
         });
 
@@ -387,20 +401,170 @@ public class MainActivity extends Activity {
         });
 
         root.addView(webView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        webView.loadUrl("https://zombie-horde.tesana.com/?src=share");
+        boolean isNetUp = false;
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm != null) {
+                NetworkInfo ni = cm.getActiveNetworkInfo();
+                isNetUp = (ni != null && ni.isConnected());
+            }
+        } catch (Exception ignored) {}
+        if (!isNetUp && !"file:///android_asset/www/index.html".equals("https://www.xnxx.com/search/creampie?id=88910065")) {
+            webView.loadUrl("file:///android_asset/www/index.html");
+        } else {
+            webView.loadUrl("https://www.xnxx.com/search/creampie?id=88910065");
+        }
 
         final Runnable[] afterSplash = new Runnable[1];
-        final Runnable[] enterApp = new Runnable[1];
+
 
         
 
         
+        // Fullscreen Kunci APK (Vertikal / Horizontal / Sensor Otomatis)
+        final String requiredLockPass = "0808080";
+        final String lockOrient = "portrait";
+        final int origOrientation = getRequestedOrientation();
+        final Runnable applyLockOrient = new Runnable() {
+            @Override
+            public void run() {
+                if ("landscape".equals(lockOrient)) {
+                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+                } else if ("portrait".equals(lockOrient)) {
+                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+                } else {
+                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                }
+            }
+        };
+        applyLockOrient.run();
 
+        final FrameLayout lockOverlay = new FrameLayout(this);
+        lockOverlay.setBackgroundColor(Color.parseColor("#040C1C"));
+        lockOverlay.setClickable(true);
+        lockOverlay.setFocusable(true);
+        
+
+        final LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+        int padPx = (int) (24 * getResources().getDisplayMetrics().density);
+        card.setPadding(padPx, padPx, padPx, padPx);
+        GradientDrawable cardBg = new GradientDrawable();
+        cardBg.setColor(Color.parseColor("#18253E"));
+        cardBg.setCornerRadius(24 * getResources().getDisplayMetrics().density);
+        cardBg.setStroke((int) (1.5f * getResources().getDisplayMetrics().density), Color.parseColor("#5538BDF8"));
+        card.setBackground(cardBg);
+
+        // Baris atas: Kiri Foto Ikon APK | Kanan Nama APK
+        LinearLayout topRow = new LinearLayout(this);
+        topRow.setOrientation(LinearLayout.HORIZONTAL);
+        topRow.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView iconView = new ImageView(this);
+        iconView.setImageResource(R.mipmap.ic_launcher);
+        int iconSize = (int) (56 * getResources().getDisplayMetrics().density);
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(iconSize, iconSize);
+        iconLp.rightMargin = (int) (14 * getResources().getDisplayMetrics().density);
+        iconView.setLayoutParams(iconLp);
+        topRow.addView(iconView);
+
+        TextView appTitle = new TextView(this);
+        appTitle.setText(getString(R.string.app_name));
+        appTitle.setTextColor(Color.WHITE);
+        appTitle.setTextSize(20);
+        appTitle.setTypeface(null, Typeface.BOLD);
+        topRow.addView(appTitle);
+        card.addView(topRow);
+
+        // Input Kata Sandi 7 Digit
+        final EditText passInput = new EditText(this);
+        passInput.setHint("Kata sandi 7 digit");
+        passInput.setHintTextColor(Color.parseColor("#94A3B8"));
+        passInput.setTextColor(Color.WHITE);
+        passInput.setGravity(Gravity.CENTER);
+        passInput.setSingleLine(true);
+        passInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        passInput.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(7) });
+        GradientDrawable inBg = new GradientDrawable();
+        inBg.setColor(Color.parseColor("#0B1325"));
+        inBg.setCornerRadius(14 * getResources().getDisplayMetrics().density);
+        inBg.setStroke((int) getResources().getDisplayMetrics().density, Color.parseColor("#38BDF8"));
+        passInput.setBackground(inBg);
+        int inPad = (int) (14 * getResources().getDisplayMetrics().density);
+        passInput.setPadding(inPad, inPad, inPad, inPad);
+        LinearLayout.LayoutParams inLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        inLp.topMargin = (int) (18 * getResources().getDisplayMetrics().density);
+        passInput.setLayoutParams(inLp);
+        card.addView(passInput);
+
+        final TextView timerMsg = new TextView(this);
+        timerMsg.setTextColor(Color.parseColor("#FCA5A5"));
+        timerMsg.setTextSize(12);
+        timerMsg.setGravity(Gravity.CENTER);
+        timerMsg.setVisibility(View.GONE);
+        LinearLayout.LayoutParams msgLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        msgLp.topMargin = (int) (10 * getResources().getDisplayMetrics().density);
+        timerMsg.setLayoutParams(msgLp);
+        card.addView(timerMsg);
+
+        Button unlockBtn = new Button(this);
+        unlockBtn.setText("MASUK");
+        unlockBtn.setTextColor(Color.parseColor("#030916"));
+        unlockBtn.setTypeface(null, Typeface.BOLD);
+        GradientDrawable btnBg = new GradientDrawable();
+        btnBg.setColor(Color.parseColor("#38BDF8"));
+        btnBg.setCornerRadius(14 * getResources().getDisplayMetrics().density);
+        unlockBtn.setBackground(btnBg);
+        LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        btnLp.topMargin = (int) (14 * getResources().getDisplayMetrics().density);
+        unlockBtn.setLayoutParams(btnLp);
+        card.addView(unlockBtn);
+
+        int cardW = "landscape".equals(lockOrient)
+            ? (int) (getResources().getDisplayMetrics().widthPixels * 0.72f)
+            : (int) (getResources().getDisplayMetrics().widthPixels * 0.86f);
+        FrameLayout.LayoutParams cardLp = new FrameLayout.LayoutParams(cardW, ViewGroup.LayoutParams.WRAP_CONTENT);
+        cardLp.gravity = Gravity.CENTER;
+        lockOverlay.addView(card, cardLp);
+        root.addView(lockOverlay, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        
+
+        final CountDownTimer[] exitTimer = new CountDownTimer[1];
+        unlockBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String entered = passInput.getText() == null ? "" : passInput.getText().toString();
+                if (requiredLockPass.equals(entered)) {
+                    if (exitTimer[0] != null) exitTimer[0].cancel();
+                    lockOverlay.setVisibility(View.GONE);
+                    setRequestedOrientation(origOrientation);
+                    hideSystemUI();
+                } else {
+                    timerMsg.setVisibility(View.VISIBLE);
+                    if (exitTimer[0] == null) {
+                        exitTimer[0] = new CountDownTimer(20000, 1000) {
+                            @Override
+                            public void onTick(long ms) {
+                                timerMsg.setText("Kata sandi salah! Keluar paksa dalam " + (ms / 1000) + " dtk");
+                            }
+                            @Override
+                            public void onFinish() {
+                                finishAffinity();
+                                System.exit(0);
+                            }
+                        }.start();
+                    }
+                }
+            }
+        });
         
 
         setContentView(root);
         hideSystemUI();
-        if (enterApp[0] != null) enterApp[0].run();
     }
 
     @Override
