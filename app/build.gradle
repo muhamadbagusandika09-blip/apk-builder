@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.htmltoapk.ceo'
+    namespace 'com.htmltoapk.dikastoreid'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.htmltoapk.ceo"
+        applicationId "com.htmltoapk.dikastoreid"
         minSdk 24
         targetSdk 34
         versionCode 1
