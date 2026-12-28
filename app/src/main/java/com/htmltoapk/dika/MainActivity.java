@@ -1,4 +1,4 @@
-package com.htmltoapk.bug;
+package com.htmltoapk.dika;
 
 import android.app.Activity;
 import android.content.ContentValues;
